@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Bar, Card, Pill, SectionTitle } from "@/components/game/bits";
 import { Cijferlijst, Gemiddelden } from "@/components/game/Cijferlijst";
+import { MijnKlas } from "@/components/game/MijnKlas";
 import { cijferLijst } from "@/lib/game/cijfers";
 import { DAY_NAMES, HOMEWORK, SUBJECTS } from "@/lib/game/data";
 import { gemiddeldeScore, useGame } from "@/lib/game/state";
@@ -53,6 +54,14 @@ function VoortgangPagina() {
           <Bar value={gemiddeldeScore(state.skills)} className="mt-2" />
         </Card>
       </div>
+
+      <Card className="mt-4">
+        <p className="text-sm font-bold">👫 Mijn klas (1B)</p>
+        <p className="mt-0.5 mb-3 text-xs text-muted-foreground">
+          Je klasgenoten onthouden hoe je met ze omgaat.
+        </p>
+        <MijnKlas vriendschap={state.vriendschap} />
+      </Card>
 
       <Card className="mt-4">
         <p className="text-sm font-bold">📊 Cijfers</p>

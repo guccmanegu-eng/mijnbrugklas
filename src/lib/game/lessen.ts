@@ -1,4 +1,5 @@
 import { SCHEDULE, type MiniGameDef, type SubjectId } from "./data";
+import type { GameState } from "./state";
 
 /* ========================================================================
  * Lesopdrachten: in elke les moet je echt iets doen.
@@ -612,7 +613,7 @@ const MEDIATHEEK_LES: Def = {
 export const MEDIATHEEK_LES_PLEK = { dag: 1, lesIndex: 5 } as const;
 
 /** Welke opdracht hoort bij deze les? */
-export function lesOpdracht(dag: number, lesIndex: number): LesOpdracht | null {
+export function lesOpdracht(dag: number, lesIndex: number, week = 1): LesOpdracht | null {
   const les = SCHEDULE[dag]?.[lesIndex];
   if (!les) return null;
   const vak = les.subject;
@@ -620,16 +621,23 @@ export function lesOpdracht(dag: number, lesIndex: number): LesOpdracht | null {
   const maak = (d: Def): LesOpdracht =>
     ({ ...d, vak, docent: docent.naam, emoji: docent.emoji }) as LesOpdracht;
 
-  if (dag === MEDIATHEEK_LES_PLEK.dag && lesIndex === MEDIATHEEK_LES_PLEK.lesIndex)
-    return maak(MEDIATHEEK_LES);
+  const isMediatheekPlek = (d: number, i: number) =>
+    d === MEDIATHEEK_LES_PLEK.dag && i === MEDIATHEEK_LES_PLEK.lesIndex;
+  // de mediatheek is alleen in week 1; daarna is het een gewone les Nederlands
+  if (week === 1 && isMediatheekPlek(dag, lesIndex)) return maak(MEDIATHEEK_LES);
 
-  // hoeveelste les van dit vak is dit (de mediatheekles telt niet mee)?
+  // hoeveelste les van dit vak is dit? (in week 2 gaan de opdrachten verder waar week 1 stopte)
   let n = 0;
+  if (week > 1)
+    for (const lessen of SCHEDULE.map((l, d) => ({ l, d })))
+      lessen.l.forEach((les, i) => {
+        if (les.subject === vak && !isMediatheekPlek(lessen.d, i)) n += week - 1;
+      });
   for (let d = 0; d <= dag; d++) {
     const lessen = SCHEDULE[d] ?? [];
     const tot = d === dag ? lesIndex : lessen.length;
     for (let i = 0; i < tot; i++) {
-      if (d === MEDIATHEEK_LES_PLEK.dag && i === MEDIATHEEK_LES_PLEK.lesIndex) continue;
+      if (week === 1 && isMediatheekPlek(d, i)) continue;
       if (lessen[i]?.subject === vak) n++;
     }
   }
@@ -662,3 +670,58 @@ export const OMSCHRIJVING: Record<string, string> = Object.fromEntries([
   [LO_ZONDER_GYMTAS.id, LO_ZONDER_GYMTAS.omschrijving] as const,
   [MEDIATHEEK_LES.id, MEDIATHEEK_LES.omschrijving] as const,
 ]);
+
+/**
+ * Docenten onthouden dingen: te laat (en vaker te laat), je boek vergeten,
+ * en hoe het de vorige les bij hen ging.
+ */
+export function docentReactie(state: GameState, def: LesOpdracht): string[] {
+  const naam = state.playerName || "jij";
+  const r = state.lastResult;
+  const engels = def.vak === "engels";
+  const zinnen: string[] = [];
+  const keerTeLaat = state.telaatBij.filter((v) => v === def.vak).length;
+
+  if (r && r.telaat > 0) {
+    if (keerTeLaat >= 2)
+      zinnen.push(
+        engels
+          ? `Late again, ${naam}? That's ${keerTeLaat} times now. Next time I'll write it down!`
+          : `Alweer te laat, ${naam}? Dat is al de ${keerTeLaat}e keer bij mij. Volgende keer schrijf ik het op!`,
+      );
+    else
+      zinnen.push(
+        engels
+          ? `Ah, there you are. You're ${r.telaat} minutes late. Sit down quickly, please.`
+          : `Zo, ook binnen? Je bent ${r.telaat} minuten te laat. Ga maar snel zitten.`,
+      );
+  } else if (r && r.goed && state.streak >= 4) {
+    zinnen.push(
+      engels
+        ? `Right on time again, ${naam}. Well done!`
+        : `Netjes op tijd, ${naam}. Zo zie ik het graag!`,
+    );
+  }
+
+  if (r && !r.itemOk && def.vak !== "lo")
+    zinnen.push(
+      engels
+        ? "Where is your book? Share with your neighbour today, and bring it next time!"
+        : `Waar is je ${r.itemNaam.toLowerCase()}? Kijk vandaag maar mee bij je buurman. Volgende keer meenemen!`,
+    );
+
+  const vorige = [...state.lesResultaten].reverse().find((x) => x.vak === def.vak);
+  if (vorige && vorige.score >= 0.85)
+    zinnen.push(
+      engels
+        ? "Last lesson you did a great job. Show me you can do it again!"
+        : "Vorige les deed je het super. Laat maar zien dat je dat nog steeds kunt!",
+    );
+  else if (vorige && vorige.score < 0.5)
+    zinnen.push(
+      engels
+        ? "Last time was a bit difficult. Pay extra attention today, you can do it."
+        : "Vorige les ging het nog niet zo goed. Let vandaag extra goed op, dan lukt het vast.",
+    );
+  return zinnen;
+}

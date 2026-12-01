@@ -1,5 +1,29 @@
 # Wat is er nieuw in de Brugklas-game
 
+## 🧑‍🤝‍🧑 Klasgenoten, kluisje, tussenuren en week 2
+- **Je klas (1B)**: vijf vaste klasgenoten die steeds terugkomen: Daan 🧢 (altijd te laat), Sem 😎
+  (wil overschrijven), Fleur 🙈 (verlegen, verdwaalt), Noor 📚 (slim en behulpzaam) en Mo ⚽ (sportief).
+  Tien keuzemomenten met hen (om en om met de gewone situaties). Wat je kiest bepaalt de vriendschap;
+  zie **Mijn klas** bij Mijn voortgang. Nieuwe badge **👫 Vriendenclub** (3 echte vrienden).
+- **Telefoonvrij**: Daan stuurt je een filmpje midden in de les. Stiekem kijken = telefoon inleveren.
+- **Kluisje**: op de eerste dag krijg je een kluisnummer en een code. Elke ochtend toets je die in
+  voordat je naar de les gaat. Vergeten? Kijk in je agenda (als die in je tas zit) of ga naar de
+  conciërge (kost 5 minuten).
+- **Tussenuren**: soms valt er een les uit (melding bovenaan de dag). Kies: huiswerk maken in de
+  mediatheek, chillen in de aula met een klasgenoot, of zonder te vragen van school af (niet slim).
+  Valt je laatste uur uit, dan mag je eerder naar huis.
+- **Docenten onthouden dingen**: te laat? "Zo, ook binnen?" Voor de tweede keer te laat? Dan wordt het
+  strenger. Boek vergeten, of ging het de vorige les super of juist niet? Ook daar zeggen ze iets van.
+  Mr. Peterson doet dat in het Engels.
+- **Bericht van je coach** op je rapport: een persoonlijke terugblik van Mevr. Brink (op tijd,
+  cijfers, huiswerk, je klas) met een tip voor volgende week.
+- **Week 2**: na het rapport ga je door naar week 2 (15–19 september). Hetzelfde rooster, maar nieuw
+  huiswerk (verleden tijd, breuken, de cel, de Romeinen, hobbies, avoir/être), verder in de
+  lesopdrachten en een nieuwe toets. Je cijfers van week 1 blijven in je cijferlijst staan, en docenten
+  weten nog wie er vaak te laat kwam.
+- **Echte schoolbel**: zet een eigen opname neer als `public/schoolbel.mp3`, dan klinkt die bij elk
+  lesbegin. Zonder dat bestand blijft de nagemaakte bel.
+
 ## 🏫 Martinus-update: echt rooster, lesopdrachten en cijfers
 Gebaseerd op een echt Martinus-rooster uit Magister (alleen de opbouw, geen persoonlijke gegevens).
 - **Bel-tijden van het Martinus**: lessen van 45 minuten. 1e uur 08:20, 2e 09:05, pauze 09:50–10:10,

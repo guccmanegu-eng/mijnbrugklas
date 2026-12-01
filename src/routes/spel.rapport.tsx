@@ -1,6 +1,15 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Bar, BigButton, Card, Pill, SectionTitle } from "@/components/game/bits";
-import { BADGES, DAY_NAMES, HOMEWORK, SKILL_META, SUBJECTS, type SkillId } from "@/lib/game/data";
+import {
+  AANTAL_WEKEN,
+  BADGES,
+  DAY_NAMES,
+  HOMEWORK,
+  SKILL_META,
+  SUBJECTS,
+  type SkillId,
+} from "@/lib/game/data";
+import { COACH_NAAM, coachBericht } from "@/lib/game/coach";
 import { clearSave, gemiddeldeScore, useGame } from "@/lib/game/state";
 import { EVENT_BY_ID, levelInfo, sterren } from "@/lib/game/events";
 
@@ -51,7 +60,11 @@ function RapportPagina() {
       <SectionTitle
         icon="🎓"
         title={`Het rapport van ${state.playerName}`}
-        sub="Je eerste week in de brugklas zit erop. Dit heb je laten zien."
+        sub={
+          state.week > 1
+            ? `Week ${state.week} in de brugklas zit erop. Dit heb je laten zien.`
+            : "Je eerste week in de brugklas zit erop. Dit heb je laten zien."
+        }
       />
 
       <Card className="text-center">
@@ -79,6 +92,16 @@ function RapportPagina() {
               📝 Toets {state.testScore.correct}/{state.testScore.totaal}
             </Pill>
           ) : null}
+        </div>
+      </Card>
+
+      <Card className="mt-4 border-l-4 border-l-brand">
+        <p className="text-sm font-bold">✉️ Bericht van je coach</p>
+        <p className="text-xs text-muted-foreground">Van: {COACH_NAAM} · coach van 1B</p>
+        <div className="mt-3 space-y-2 text-sm leading-relaxed">
+          {coachBericht(state).map((z, i) => (
+            <p key={i}>{z}</p>
+          ))}
         </div>
       </Card>
 
@@ -184,7 +207,18 @@ function RapportPagina() {
         <Link to="/spel/voortgang">
           <BigButton variant="soft">📊 Bekijk je hele week</BigButton>
         </Link>
-        <BigButton onClick={opnieuw}>Nog een week oefenen →</BigButton>
+        {state.week < AANTAL_WEKEN ? (
+          <BigButton
+            onClick={() => {
+              dispatch({ type: "START_WEEK_2" });
+              navigate({ to: "/spel" });
+            }}
+          >
+            Door naar week {state.week + 1} →
+          </BigButton>
+        ) : (
+          <BigButton onClick={opnieuw}>Opnieuw beginnen →</BigButton>
+        )}
       </div>
     </div>
   );

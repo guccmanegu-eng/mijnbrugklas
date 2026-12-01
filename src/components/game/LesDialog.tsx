@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SCHEDULE, SUBJECTS, type MiniGameDef } from "@/lib/game/data";
 import type { MiniResult } from "@/lib/game/events";
 import {
@@ -6,6 +6,7 @@ import {
   LO_ZONDER_GYMTAS,
   LO_ZONDER_GYMTAS_MAX,
   cijferVan,
+  docentReactie,
   fmtCijfer,
   lesOpdracht,
   letterVan,
@@ -31,12 +32,18 @@ type Fase = "uitleg" | "spel" | "klaar";
 export function LesDialog() {
   const { state, dispatch } = useGame();
   const open = state.openLes;
-  const opdracht = open ? lesOpdracht(open.dag, open.lesIndex) : null;
+  const opdracht = open ? lesOpdracht(open.dag, open.lesIndex, state.week) : null;
   const les = open ? SCHEDULE[open.dag]?.[open.lesIndex] : undefined;
   const geenGymtas = opdracht?.vak === "lo" && !state.backpack.includes(SUBJECTS.lo.item);
   const def = geenGymtas ? LO_ZONDER_GYMTAS : opdracht;
   const sleutel = open ? `${open.dag}-${open.lesIndex}` : "";
 
+  // de docent reageert op hoe je binnenkwam (één keer per les bepalen)
+  const reactie = useMemo(
+    () => (def && def.uitleg.length > 0 ? docentReactie(state, def) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- alleen bij een nieuwe les
+    [sleutel],
+  );
   const [fase, setFase] = useState<Fase>("uitleg");
   const [res, setRes] = useState<MiniResult | null>(null);
 
@@ -112,7 +119,7 @@ export function LesDialog() {
             <Spreker
               emoji={def.emoji}
               naam={def.docent}
-              zinnen={def.uitleg}
+              zinnen={[...reactie, ...def.uitleg]}
               knop="✏️ Aan de slag"
               onKlaar={() => setFase("spel")}
             />

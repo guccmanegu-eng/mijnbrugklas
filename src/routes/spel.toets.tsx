@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { BigButton, Card, SectionTitle } from "@/components/game/bits";
 import { Quiz } from "@/components/game/Quiz";
-import { TEST_QUESTIONS } from "@/lib/game/data";
+import { TEST_QUESTIONS, TEST_QUESTIONS_WEEK2 } from "@/lib/game/data";
 import { useGame } from "@/lib/game/state";
 import { schud } from "@/lib/game/random";
 
@@ -13,7 +13,9 @@ export const Route = createFileRoute("/spel/toets")({
 function ToetsPagina() {
   const { state, dispatch } = useGame();
   const navigate = useNavigate();
-  const [vragen] = useState(() => schud(TEST_QUESTIONS).slice(0, 12));
+  const [vragen] = useState(() =>
+    schud(state.week > 1 ? TEST_QUESTIONS_WEEK2 : TEST_QUESTIONS).slice(0, 12),
+  );
 
   if (state.testScore) {
     const { correct, totaal } = state.testScore;

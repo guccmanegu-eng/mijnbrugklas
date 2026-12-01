@@ -16,13 +16,16 @@ import {
   LESDUUR,
   PAUZE_NA,
   GEEN_LESLOKAAL,
+  MEDIATHEEK,
   SCHEDULE,
   SITUATIONS,
   SKILL_META,
   SUBJECTS,
+  AANTAL_WEKEN,
   type SkillId,
   type SubjectId,
 } from "./data";
+import { cijferLijst } from "./cijfers";
 import {
   EVENT_BY_ID,
   LIVE_EVENTS,
@@ -32,6 +35,14 @@ import {
   type GameId,
   type GeplandEvent,
 } from "./events";
+import {
+  KLAS_SITUATIES,
+  KLASGENOOT_IDS,
+  KLASGENOTEN,
+  START_VRIENDSCHAP,
+  maakSituatieWachtrij,
+  vindSituatie,
+} from "./klas";
 import { LO_ZONDER_GYMTAS_MAX, lesOpdracht } from "./lessen";
 
 export type Phase = "setup" | "ochtend" | "les" | "avond" | "toets" | "klaar";
@@ -102,7 +113,34 @@ export type GameState = {
   openLes: { dag: number; lesIndex: number } | null;
   /** Resultaten van lesopdrachten (voor de cijferlijst). */
   lesResultaten: LesResultaat[];
+  /** Vriendschap met je klasgenoten (0..100, start 50). */
+  vriendschap: Record<string, number>;
+  /** Vandaag valt er een les uit (tussenuur). */
+  uitval: { lesIndex: number } | null;
+  /** Jouw kluisje: nummer en code (krijg je op de eerste dag). */
+  kluis: { nummer: string; code: string } | null;
+  /** Op welke dag je je kluis voor het laatst hebt opengemaakt (-1 = nog nooit). */
+  kluisDag: number;
+  /** Bij welke vakken je te laat kwam (docenten onthouden dat). */
+  telaatBij: SubjectId[];
+  /** Welke schoolweek (1 of 2). */
+  week: number;
+  /** Cijfers van eerdere weken. */
+  archief: ArchiefCijfer[];
 };
+
+export type ArchiefCijfer = {
+  week: number;
+  dag: number;
+  vak: SubjectId | null;
+  afk: string;
+  score: number;
+  weging: number;
+  omschrijving: string;
+};
+
+export type TussenuurKeuze = "mediatheek" | "aula" | "weg";
+export type KluisHulp = "geen" | "agenda" | "concierge";
 
 export type LesResultaat = {
   dag: number;
@@ -167,6 +205,13 @@ export const initialState: GameState = {
   snelsteRoute: null,
   openLes: null,
   lesResultaten: [],
+  vriendschap: {},
+  uitval: null,
+  kluis: null,
+  kluisDag: -1,
+  telaatBij: [],
+  week: 1,
+  archief: [],
 };
 
 export type Action =
@@ -195,6 +240,9 @@ export type Action =
   | { type: "SPEELHAL_SCORE"; game: GameId; punten: number }
   | { type: "BONUS_XP"; xp: number; tekst?: string; perfect?: boolean; huiswerk?: string }
   | { type: "LES_KLAAR"; score: number }
+  | { type: "TUSSENUUR"; keuze: TussenuurKeuze }
+  | { type: "KLUIS_OPEN"; fouten: number; hulp: KluisHulp }
+  | { type: "START_WEEK_2" }
   | { type: "HYDRATE"; state: GameState };
 
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
@@ -223,9 +271,9 @@ function withBadges(state: GameState): GameState {
   }
   if (state.geleerdOpDagen.length >= 2) badges.add("slim");
   if (state.besteStreak >= 4) badges.add("combo");
-  const goedeKeuzes = state.keuzes.filter(
-    (k) => SITUATIONS.find((s) => s.id === k.id)?.opties[k.optie]?.goed,
-  ).length;
+  const goedeKeuzes = state.keuzes.filter((k) => vindSituatie(k.id)?.opties[k.optie]?.goed).length;
+  if (KLASGENOOT_IDS.filter((k) => (state.vriendschap[k] ?? START_VRIENDSCHAP) >= 65).length >= 3)
+    badges.add("vriendenclub");
   if (goedeKeuzes >= 8) badges.add("wijs");
   for (const r of state.eventsGedaan) {
     const b = EVENT_BY_ID[r.id]?.badge;
@@ -247,6 +295,53 @@ function nextSituation(state: GameState): { queue: string[]; pending: string | n
   return { queue: rest, pending: first ?? null };
 }
 
+/**
+ * Na een lesuur (of tussenuur): live events, de situatie in de grote pauze
+ * en het einde van de schooldag.
+ */
+function naHetUur(state: GameState, base: GameState, lessonIndex: number): GameState {
+  const dagLessen = SCHEDULE[state.currentDag] ?? [];
+  const klaarMetDag = lessonIndex >= dagLessen.length;
+  const laatsteDag = state.currentDag === SCHEDULE.length - 1;
+
+  // Live event gepland bij deze les?
+  const ev = state.eventPlan.find(
+    (e) =>
+      e.dag === state.currentDag &&
+      e.lesIndex === lessonIndex &&
+      !state.eventsGedaan.some((r) => r.id === e.id && r.dag === e.dag),
+  );
+  if (ev && !klaarMetDag) base = { ...base, pendingEvent: ev.id };
+
+  // Grote pauze (na het 5e uur): soms gebeurt er iets onverwachts
+  if (!klaarMetDag && lessonIndex === PAUZE_NA[1]! + 1 && !base.pendingSituation) {
+    const sit = nextSituation(base);
+    base = { ...base, situationQueue: sit.queue, pendingSituation: sit.pending };
+  }
+
+  if (klaarMetDag) {
+    const sit = nextSituation(base);
+    base = {
+      ...base,
+      phase: laatsteDag ? "toets" : "avond",
+      situationQueue: sit.queue,
+      pendingSituation: sit.pending,
+    };
+  }
+  return base;
+}
+
+/** Een kluisje met een nummer en een code van 4 cijfers. */
+export function nieuweKluis(rnd: () => number = Math.random): { nummer: string; code: string } {
+  const nummer = String(100 + Math.floor(rnd() * 380));
+  let code = "";
+  while (code.length < 4) {
+    const c = String(Math.floor(rnd() * 10));
+    if (!code.endsWith(c)) code += c; // geen dubbele cijfers naast elkaar
+  }
+  return { nummer, code };
+}
+
 export function reducer(state: GameState, action: Action): GameState {
   switch (action.type) {
     case "HYDRATE":
@@ -258,7 +353,11 @@ export function reducer(state: GameState, action: Action): GameState {
         playerName: action.naam,
         classType: action.classType,
         phase: "ochtend",
-        situationQueue: shuffle(SITUATIONS.map((s) => s.id)),
+        situationQueue: maakSituatieWachtrij(
+          SITUATIONS.map((s) => s.id),
+          KLAS_SITUATIES.map((s) => s.id),
+          shuffle,
+        ),
         eventPlan: planEvents(
           SCHEDULE.map((d) => d.length),
           Math.random,
@@ -267,7 +366,7 @@ export function reducer(state: GameState, action: Action): GameState {
         // speelhal-records blijven bewaard tussen weken
         highscores: state.highscores,
         gespeeld: state.gespeeld,
-        homework: HOMEWORK.filter((h) => h.gegevenOpDag === 0).map((h) => ({
+        homework: HOMEWORK.filter((h) => (h.week ?? 1) === 1 && h.gegevenOpDag === 0).map((h) => ({
           id: h.id,
           plannedDag: null,
           progress: 0,
@@ -275,6 +374,7 @@ export function reducer(state: GameState, action: Action): GameState {
           correct: 0,
           totaal: 0,
         })),
+        kluis: nieuweKluis(),
         log: [{ dag: 0, tekst: "Je eerste schoolweek is begonnen.", type: "info" }],
       });
 
@@ -307,9 +407,26 @@ export function reducer(state: GameState, action: Action): GameState {
           gecheckt: false,
         };
       }
+      // Soms valt er een les uit: dan heb je een tussenuur (niet op maandag,
+      // niet bij LO, de mediatheekles of de les met een roosterwijziging).
+      let uitval: GameState["uitval"] = null;
+      if (state.currentDag > 0 && Math.random() < 0.5) {
+        const kandidaten = lessen
+          .map((l, i) => ({ l, i }))
+          .filter(
+            ({ l, i }) =>
+              i > 0 &&
+              l.subject !== "lo" &&
+              i !== wijziging?.lesIndex &&
+              lesOpdracht(state.currentDag, i, state.week)?.soort !== "mediatheek",
+          );
+        const k = kandidaten[Math.floor(Math.random() * kandidaten.length)];
+        if (k) uitval = { lesIndex: k.i };
+      }
       return withBadges({
         ...state,
         wijziging,
+        uitval,
         phase: "les",
         minuten: 8 * 60 + 15,
         skills: bump(state.skills, { organisatie: compleet ? 4 : -4 }),
@@ -353,8 +470,6 @@ export function reducer(state: GameState, action: Action): GameState {
 
       const lessonIndex = state.lessonIndex + 1;
       const dagLessen = SCHEDULE[state.currentDag] ?? [];
-      const klaarMetDag = lessonIndex >= dagLessen.length;
-      const laatsteDag = state.currentDag === SCHEDULE.length - 1;
       const volgende = dagLessen[lessonIndex];
 
       const streak = goed ? (state.streak ?? 0) + 1 : 0;
@@ -403,32 +518,111 @@ export function reducer(state: GameState, action: Action): GameState {
         ],
       };
 
-      // Live event gepland bij deze les?
-      const ev = state.eventPlan.find(
-        (e) =>
-          e.dag === state.currentDag &&
-          e.lesIndex === lessonIndex &&
-          !state.eventsGedaan.some((r) => r.id === e.id && r.dag === e.dag),
-      );
-      if (ev && !klaarMetDag) base = { ...base, pendingEvent: ev.id };
+      if (telaat > 0) base = { ...base, telaatBij: [...state.telaatBij, les.subject] };
+      return withBadges(naHetUur(state, base, lessonIndex));
+    }
 
-      // Grote pauze (na het 5e uur): soms gebeurt er iets onverwachts
-      if (!klaarMetDag && lessonIndex === PAUZE_NA[1]! + 1 && !base.pendingSituation) {
-        const sit = nextSituation(base);
-        base = { ...base, situationQueue: sit.queue, pendingSituation: sit.pending };
-      }
-
-      if (klaarMetDag) {
-        const sit = nextSituation(base);
+    case "TUSSENUUR": {
+      const lessen = SCHEDULE[state.currentDag] ?? [];
+      const les = lessen[state.lessonIndex];
+      if (!les || state.uitval?.lesIndex !== state.lessonIndex) return state;
+      const vak = SUBJECTS[les.subject];
+      const lessonIndex = state.lessonIndex + 1;
+      const volgende = lessen[lessonIndex];
+      const maatje = KLASGENOOT_IDS[Math.floor(Math.random() * KLASGENOOT_IDS.length)]!;
+      let base: GameState = {
+        ...state,
+        lessonIndex,
+        lastResult: null,
+        minuten: volgende ? volgende.minuten - 5 : les.minuten + LESDUUR,
+      };
+      if (action.keuze === "mediatheek") {
         base = {
           ...base,
-          phase: laatsteDag ? "toets" : "avond",
-          situationQueue: sit.queue,
-          pendingSituation: sit.pending,
+          currentLokaal: MEDIATHEEK,
+          skills: bump(state.skills, { leren: 3, planning: 2 }),
+          xp: state.xp + 8,
+          geleerdOpDagen: state.geleerdOpDagen.includes(state.currentDag)
+            ? state.geleerdOpDagen
+            : [...state.geleerdOpDagen, state.currentDag],
+          log: [
+            ...state.log,
+            {
+              dag: state.currentDag,
+              tekst: `${vak.naam} viel uit: je maakte huiswerk in de mediatheek. Slim!`,
+              type: "goed",
+            },
+          ],
+        };
+      } else if (action.keuze === "aula") {
+        base = {
+          ...base,
+          currentLokaal: START_LOKAAL,
+          xp: state.xp + 4,
+          vriendschap: {
+            ...state.vriendschap,
+            [maatje]: clamp((state.vriendschap[maatje] ?? START_VRIENDSCHAP) + 8),
+          },
+          log: [
+            ...state.log,
+            {
+              dag: state.currentDag,
+              tekst: `${vak.naam} viel uit: je kletste in de aula met ${KLASGENOTEN[maatje].naam}.`,
+              type: "info",
+            },
+          ],
+        };
+      } else {
+        base = {
+          ...base,
+          currentLokaal: START_LOKAAL,
+          skills: bump(state.skills, { verantwoordelijkheid: -5, tijdmanagement: -2 }),
+          log: [
+            ...state.log,
+            {
+              dag: state.currentDag,
+              tekst: `${vak.naam} viel uit: je ging zonder te vragen van school af. Niet handig.`,
+              type: "slecht",
+            },
+          ],
         };
       }
+      return withBadges(naHetUur(state, base, lessonIndex));
+    }
 
-      return withBadges(base);
+    case "KLUIS_OPEN": {
+      if (state.kluisDag === state.currentDag || state.phase !== "les") return state;
+      const { hulp } = action;
+      const fouten = Math.max(0, Math.floor(action.fouten));
+      const extraMin = hulp === "concierge" ? 5 : hulp === "agenda" ? 1 : 0;
+      const skills = bump(
+        state.skills,
+        hulp === "geen"
+          ? { zelfstandigheid: fouten === 0 ? 3 : 1, organisatie: 2 }
+          : hulp === "agenda"
+            ? { organisatie: 1 }
+            : { zelfstandigheid: -3, tijdmanagement: -2 },
+      );
+      return withBadges({
+        ...state,
+        kluisDag: state.currentDag,
+        minuten: state.minuten + extraMin,
+        skills,
+        xp: state.xp + (hulp === "geen" ? 5 : 1),
+        log: [
+          ...state.log,
+          {
+            dag: state.currentDag,
+            tekst:
+              hulp === "geen"
+                ? "Je kluis meteen open: jas en tas erin."
+                : hulp === "agenda"
+                  ? "Je kluiscode opgezocht in je agenda."
+                  : "Je moest naar de conciërge voor je kluis (+5 min).",
+            type: hulp === "concierge" ? "slecht" : "goed",
+          },
+        ],
+      });
     }
 
     case "EVENT_START":
@@ -471,7 +665,7 @@ export function reducer(state: GameState, action: Action): GameState {
     case "LES_KLAAR": {
       const open = state.openLes;
       if (!open) return state;
-      const opdracht = lesOpdracht(open.dag, open.lesIndex);
+      const opdracht = lesOpdracht(open.dag, open.lesIndex, state.week);
       if (!opdracht) return { ...state, openLes: null };
       // al gedaan (dubbelklik)? dan niets meer toevoegen
       if (state.lesResultaten.some((r) => r.dag === open.dag && r.lesIndex === open.lesIndex))
@@ -573,13 +767,21 @@ export function reducer(state: GameState, action: Action): GameState {
       return { ...state, lastResult: null };
 
     case "SITUATIE_ANTWOORD": {
-      const sit = SITUATIONS.find((s) => s.id === action.id);
+      const sit = vindSituatie(action.id);
       if (!sit) return { ...state, pendingSituation: null };
       const optie = sit.opties[action.optie];
       if (!optie) return { ...state, pendingSituation: null };
+      const vriend = sit.klasgenoot;
+      const delta = optie.vriendschap ?? 0;
       return withBadges({
         ...state,
         pendingSituation: null,
+        vriendschap: vriend
+          ? {
+              ...state.vriendschap,
+              [vriend]: clamp((state.vriendschap[vriend] ?? START_VRIENDSCHAP) + delta),
+            }
+          : state.vriendschap,
         skills: bump(state.skills, optie.effect),
         xp: state.xp + (optie.goed ? 10 : 2),
         keuzes: [...state.keuzes, { id: sit.id, optie: action.optie }],
@@ -696,7 +898,10 @@ export function reducer(state: GameState, action: Action): GameState {
       }
 
       const nieuwHuiswerk = HOMEWORK.filter(
-        (h) => h.gegevenOpDag === nieuweDag && !state.homework.some((x) => x.id === h.id),
+        (h) =>
+          (h.week ?? 1) === state.week &&
+          h.gegevenOpDag === nieuweDag &&
+          !state.homework.some((x) => x.id === h.id),
       ).map((h) => ({
         id: h.id,
         plannedDag: null,
@@ -733,6 +938,7 @@ export function reducer(state: GameState, action: Action): GameState {
         pendingSituation: sit.pending,
         lastResult: null,
         wijziging: null,
+        uitval: null,
         log,
       });
     }
@@ -754,6 +960,78 @@ export function reducer(state: GameState, action: Action): GameState {
             dag: 4,
             tekst: `Toets afgerond: ${action.correct}/${action.totaal}.`,
             type: ratio >= 0.6 ? "goed" : "slecht",
+          },
+        ],
+      });
+    }
+
+    case "START_WEEK_2": {
+      if (state.phase !== "klaar" || state.week >= AANTAL_WEKEN) return state;
+      const archief: ArchiefCijfer[] = [
+        ...state.archief,
+        ...cijferLijst(state)
+          .filter((r) => !r.key.startsWith("archief-"))
+          .map((r) => ({
+            week: state.week,
+            dag: r.dag,
+            vak: r.vak,
+            afk: r.afk,
+            score: r.score,
+            weging: r.weging,
+            omschrijving: r.omschrijving,
+          })),
+      ];
+      // situaties die je nog niet had eerst, daarna de rest opnieuw
+      const nogNiet = state.situationQueue;
+      const opnieuw = maakSituatieWachtrij(
+        SITUATIONS.map((x) => x.id).filter((id) => !nogNiet.includes(id)),
+        [],
+        shuffle,
+      );
+      const week = state.week + 1;
+      return withBadges({
+        ...state,
+        week,
+        archief,
+        phase: "ochtend",
+        currentDag: 0,
+        minuten: 8 * 60 + 15,
+        currentLokaal: START_LOKAAL,
+        lessonIndex: 0,
+        homework: HOMEWORK.filter((h) => h.week === week && h.gegevenOpDag === 0).map((h) => ({
+          id: h.id,
+          plannedDag: null,
+          progress: 0,
+          completedDag: null,
+          correct: 0,
+          totaal: 0,
+        })),
+        situationQueue: [...nogNiet, ...opnieuw],
+        pendingSituation: null,
+        lessenOpTijd: 0,
+        lessenTeLaat: 0,
+        vergetenItems: 0,
+        streak: 0,
+        geleerdOpDagen: [],
+        wijziging: null,
+        uitval: null,
+        lastResult: null,
+        eventPlan: planEvents(
+          SCHEDULE.map((d) => d.length),
+          Math.random,
+          SCHEDULE.map((d) => d.map((l) => l.subject)),
+        ),
+        pendingEvent: null,
+        eventsGedaan: [],
+        testScore: null,
+        openLes: null,
+        lesResultaten: [],
+        kluisDag: -1,
+        log: [
+          {
+            dag: 0,
+            tekst: `Week ${week} is begonnen. Je weet de weg al een beetje!`,
+            type: "info",
           },
         ],
       });
@@ -819,10 +1097,34 @@ export function laadSave(raw: unknown): GameState | null {
     pendingEvent:
       typeof st.pendingEvent === "string" && EVENT_BY_ID[st.pendingEvent] ? st.pendingEvent : null,
     pendingSituation:
-      typeof st.pendingSituation === "string" &&
-      SITUATIONS.some((s) => s.id === st.pendingSituation)
+      typeof st.pendingSituation === "string" && vindSituatie(st.pendingSituation)
         ? st.pendingSituation
         : null,
+    situationQueue: st.situationQueue.filter(
+      (id): id is string => typeof id === "string" && !!vindSituatie(id),
+    ),
+    uitval: isObj(st.uitval) && isNum(st.uitval.lesIndex) ? { lesIndex: st.uitval.lesIndex } : null,
+    kluis:
+      isObj(st.kluis) && typeof st.kluis.nummer === "string" && typeof st.kluis.code === "string"
+        ? { nummer: st.kluis.nummer, code: st.kluis.code }
+        : nieuweKluis(),
+    week: Math.max(1, Math.min(AANTAL_WEKEN, Math.floor(st.week))),
+    archief: st.archief.filter(
+      (a): a is ArchiefCijfer =>
+        isObj(a) &&
+        isNum(a.week) &&
+        isNum(a.dag) &&
+        isNum(a.score) &&
+        isNum(a.weging) &&
+        typeof a.afk === "string" &&
+        typeof a.omschrijving === "string",
+    ),
+    telaatBij: st.telaatBij.filter((v): v is SubjectId => typeof v === "string" && v in SUBJECTS),
+    vriendschap: Object.fromEntries(
+      Object.entries(st.vriendschap).filter(
+        (e): e is [string, number] => isNum(e[1]) && KLASGENOOT_IDS.includes(e[0] as never),
+      ),
+    ),
     snelsteRoute: isNum(st.snelsteRoute) ? st.snelsteRoute : null,
     openLes:
       isObj(st.openLes) && isNum(st.openLes.dag) && isNum(st.openLes.lesIndex)

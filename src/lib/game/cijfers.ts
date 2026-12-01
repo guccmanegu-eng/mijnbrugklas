@@ -1,4 +1,4 @@
-import { DAY_DATES, DAY_NAMES, HOMEWORK, SUBJECTS, type SubjectId } from "./data";
+import { DAY_NAMES, HOMEWORK, SUBJECTS, datumVan, type SubjectId } from "./data";
 import { LETTER_VAKKEN, OMSCHRIJVING, cijferVan, fmtCijfer, letterVan } from "./lessen";
 import type { GameState } from "./state";
 
@@ -19,18 +19,22 @@ export type CijferRegel = {
   waarde: string;
   /** cijfer als getal (null bij een letter) */
   cijfer: number | null;
+  /** score 0..1 waar het cijfer uit komt */
+  score: number;
+  week: number;
   weging: number;
   omschrijving: string;
   voldoende: boolean;
 };
 
-export const korteDatum = (dag: number) => {
-  const [d = "", m = ""] = (DAY_DATES[dag] ?? "").split(" ");
+export const korteDatum = (dag: number, week = 1) => {
+  const [d = "", m = ""] = datumVan(dag, week).split(" ");
   return `${(DAY_NAMES[dag] ?? "").slice(0, 2).toLowerCase()} ${d} ${m.slice(0, 3)}`;
 };
 
 function regel(
   key: string,
+  week: number,
   dag: number,
   vak: SubjectId | null,
   afk: string,
@@ -44,7 +48,9 @@ function regel(
   return {
     key,
     dag,
-    datum: korteDatum(dag),
+    week,
+    score,
+    datum: korteDatum(dag, week),
     afk,
     vak,
     waarde: letter ? l : fmtCijfer(cijfer),
@@ -55,14 +61,19 @@ function regel(
   };
 }
 
-/** Alle cijfers van deze week, nieuwste bovenaan. */
+/** Alle cijfers (ook van eerdere weken), nieuwste bovenaan. */
 export function cijferLijst(state: GameState): CijferRegel[] {
   const uit: CijferRegel[] = [];
+  const week = state.week ?? 1;
+  (state.archief ?? []).forEach((a, i) => {
+    uit.push(regel(`archief-${i}`, a.week, a.dag, a.vak, a.afk, a.score, a.weging, a.omschrijving));
+  });
   state.lesResultaten.forEach((r, i) => {
     const vak = SUBJECTS[r.vak];
     uit.push(
       regel(
         `les-${r.dag}-${r.lesIndex}-${i}`,
+        week,
         r.dag,
         r.vak,
         vak.afk,
@@ -79,6 +90,7 @@ export function cijferLijst(state: GameState): CijferRegel[] {
     uit.push(
       regel(
         `hw-${hw.id}`,
+        week,
         hw.completedDag,
         def.subject,
         SUBJECTS[def.subject].afk,
@@ -91,20 +103,21 @@ export function cijferLijst(state: GameState): CijferRegel[] {
   if (state.testScore && state.testScore.totaal > 0) {
     uit.push(
       regel(
-        "toets",
+        `toets-${week}`,
+        week,
         DAY_NAMES.length - 1,
         null,
         "toets",
         state.testScore.correct / state.testScore.totaal,
         5,
-        "Brugklastoets: alle vakken van week 1",
+        `Brugklastoets: alle vakken van week ${week}`,
       ),
     );
   }
   // nieuwste eerst; binnen een dag de laatst behaalde bovenaan
   return uit
     .map((r, i) => ({ r, i }))
-    .sort((a, b) => b.r.dag - a.r.dag || b.i - a.i)
+    .sort((a, b) => b.r.week - a.r.week || b.r.dag - a.r.dag || b.i - a.i)
     .map((x) => x.r);
 }
 

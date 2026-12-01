@@ -84,6 +84,12 @@ export function ruis(dur: number, vol = 0.05, delay = 0) {
   }
 }
 
+/** null = nog niet geprobeerd, false = geen eigen opname gevonden */
+let eigenBel: HTMLAudioElement | null | false = null;
+const nepBel = () => {
+  for (let i = 0; i < 6; i++) tone(1200, 0.08, "square", 0.04, i * 0.1);
+};
+
 export const snd = {
   klik: () => tone(660, 0.05, "square", 0.03),
   ster: () => {
@@ -105,8 +111,25 @@ export const snd = {
       tone(950, 0.35, "square", 0.035, i * 0.7 + 0.35, 650);
     }
   },
+  /**
+   * De schoolbel. Staat er een eigen opname in public/schoolbel.mp3, dan
+   * speelt die; anders een nagemaakte bel.
+   */
   bel: () => {
-    for (let i = 0; i < 6; i++) tone(1200, 0.08, "square", 0.04, i * 0.1);
+    if (isGedempt()) return;
+    if (eigenBel === false || typeof Audio === "undefined") return nepBel();
+    try {
+      eigenBel ??= new Audio("/schoolbel.mp3");
+      eigenBel.currentTime = 0;
+      eigenBel.volume = 0.6;
+      eigenBel.play().catch(() => {
+        eigenBel = false;
+        nepBel();
+      });
+    } catch {
+      eigenBel = false;
+      nepBel();
+    }
   },
   gong: () => {
     tone(523, 0.6, "sine", 0.08);

@@ -199,7 +199,17 @@ export type HomeworkDef = {
   titel: string;
   deadlineDag: number;
   gegevenOpDag: number;
+  /** in welke week (standaard week 1) */
+  week?: number;
 };
+
+export const AANTAL_WEKEN = 2;
+
+/** Datum van een schooldag, bijv. "15 september" in week 2. */
+export function datumVan(dag: number, week = 1): string {
+  const [d = "0", m = ""] = (DAY_DATES[dag] ?? "").split(" ");
+  return `${Number(d) + 7 * (week - 1)} ${m}`;
+}
 
 export const HOMEWORK: HomeworkDef[] = [
   {
@@ -244,6 +254,55 @@ export const HOMEWORK: HomeworkDef[] = [
     deadlineDag: 3,
     gegevenOpDag: 1,
   },
+  // ---------- week 2 ----------
+  {
+    id: "nl-h4",
+    subject: "nederlands",
+    titel: "H4: werkwoorden in de verleden tijd",
+    deadlineDag: 1,
+    gegevenOpDag: 0,
+    week: 2,
+  },
+  {
+    id: "wi-h2",
+    subject: "wiskunde",
+    titel: "H2 Breuken: opdrachten 1–15",
+    deadlineDag: 2,
+    gegevenOpDag: 0,
+    week: 2,
+  },
+  {
+    id: "bio-cel",
+    subject: "biologie",
+    titel: "Paragraaf 2.1: de cel",
+    deadlineDag: 2,
+    gegevenOpDag: 0,
+    week: 2,
+  },
+  {
+    id: "gs-romeinen",
+    subject: "geschiedenis",
+    titel: "Paragraaf 2.1: de Romeinen in Nederland",
+    deadlineDag: 3,
+    gegevenOpDag: 0,
+    week: 2,
+  },
+  {
+    id: "en-unit2",
+    subject: "engels",
+    titel: "Unit 2: leer de woorden (hobbies)",
+    deadlineDag: 3,
+    gegevenOpDag: 1,
+    week: 2,
+  },
+  {
+    id: "fr-unite2",
+    subject: "frans",
+    titel: "Unité 2: avoir en être",
+    deadlineDag: 4,
+    gegevenOpDag: 1,
+    week: 2,
+  },
 ];
 
 /* ---------- Opdrachten (huiswerk maken) ---------- */
@@ -261,6 +320,94 @@ export type MiniGameDef = { titel: string; uitleg: string } & (
 );
 
 export const MINIGAMES: Record<string, MiniGameDef> = {
+  // ---------- week 2 ----------
+  "nl-h4": {
+    type: "sorteer",
+    titel: "-te of -de?",
+    uitleg: "Krijgt dit werkwoord in de verleden tijd -te of -de? Denk aan 't kofschip.",
+    bakken: ["-te(n)", "-de(n)"],
+    items: [
+      ["werken", 0],
+      ["fietsen", 0],
+      ["maken", 0],
+      ["missen", 0],
+      ["lachen", 0],
+      ["horen", 1],
+      ["leren", 1],
+      ["spelen", 1],
+      ["verhuizen", 1],
+      ["leven", 1],
+    ],
+    seconden: 35,
+  },
+  "wi-h2": {
+    type: "snel",
+    titel: "Vereenvoudigen",
+    uitleg: "Schrijf de breuk zo eenvoudig mogelijk (bijv. 2/4 → 1/2).",
+    sommen: [
+      ["2/4", "1/2"],
+      ["3/9", "1/3"],
+      ["6/8", "3/4"],
+      ["5/10", "1/2"],
+      ["10/15", "2/3"],
+      ["8/12", "2/3"],
+      ["9/12", "3/4"],
+      ["4/20", "1/5"],
+    ],
+    seconden: 50,
+  },
+  "bio-cel": {
+    type: "koppel",
+    titel: "Onderdelen van de cel",
+    uitleg: "Koppel elk celdeel aan wat het doet.",
+    paren: [
+      ["celkern", "regelt alles in de cel"],
+      ["celmembraan", "laat stoffen door"],
+      ["cytoplasma", "vloeistof in de cel"],
+      ["celwand", "stevigheid (plant)"],
+      ["bladgroenkorrel", "fotosynthese (plant)"],
+      ["vacuole", "blaasje met vocht"],
+    ],
+  },
+  "gs-romeinen": {
+    type: "koppel",
+    titel: "Romeinse woorden",
+    uitleg: "Koppel het begrip aan de uitleg.",
+    paren: [
+      ["limes", "grens van het Romeinse Rijk"],
+      ["castellum", "Romeins fort"],
+      ["legioen", "groot Romeins leger"],
+      ["aquaduct", "waterleiding"],
+      ["Latijn", "taal van de Romeinen"],
+      ["handel", "ruilen en verkopen"],
+    ],
+  },
+  "en-unit2": {
+    type: "koppel",
+    titel: "Hobbies",
+    uitleg: "Koppel de Engelse hobby aan de vertaling.",
+    paren: [
+      ["to swim", "zwemmen"],
+      ["to draw", "tekenen"],
+      ["to cook", "koken"],
+      ["to read", "lezen"],
+      ["to play the guitar", "gitaar spelen"],
+      ["to dance", "dansen"],
+    ],
+  },
+  "fr-unite2": {
+    type: "koppel",
+    titel: "Avoir et être",
+    uitleg: "Koppel de Franse vorm aan de vertaling.",
+    paren: [
+      ["j'ai", "ik heb"],
+      ["tu as", "jij hebt"],
+      ["il a", "hij heeft"],
+      ["je suis", "ik ben"],
+      ["tu es", "jij bent"],
+      ["elle est", "zij is"],
+    ],
+  },
   "wi-opdr": {
     type: "snel",
     titel: "Rekenrace",
@@ -357,6 +504,170 @@ MINIGAMES["bio-leven"] = {
 };
 
 export const EXERCISES: Record<string, { intro?: string; vragen: Question[] }> = {
+  // ---------- week 2 ----------
+  "nl-h4": {
+    intro:
+      "Nederlands hoofdstuk 4 — Werkwoorden in de verleden tijd. Zoek de stam en kijk of de laatste letter in 't kofschip zit: dan -te(n), anders -de(n).",
+    vragen: [
+      { vraag: "Gisteren ___ (fietsen) ik naar school.", open: true, antwoorden: ["fietste"] },
+      { vraag: "Wij ___ (spelen) gisteren voetbal.", open: true, antwoorden: ["speelden"] },
+      {
+        vraag: "Zij ___ (antwoorden) meteen.",
+        open: true,
+        antwoorden: ["antwoordde"],
+        uitleg: "Stam antwoord + de = antwoordde (twee keer d!).",
+      },
+      {
+        vraag: "Welk werkwoord krijgt -te in de verleden tijd?",
+        opties: ["horen", "dansen", "bouwen"],
+        juist: 1,
+        uitleg: "Stam dans eindigt op s, die zit in 't kofschip: danste.",
+      },
+      {
+        vraag: "Wat is het lijdend voorwerp in: 'Daan vergeet zijn gymtas.'",
+        open: true,
+        antwoorden: ["zijn gymtas", "gymtas"],
+        uitleg: "Wat vergeet Daan? Zijn gymtas.",
+      },
+      {
+        vraag: "Wat is de persoonsvorm in: 'Gisteren heeft Noor een boek geleend.'",
+        opties: ["geleend", "Noor", "heeft"],
+        juist: 2,
+      },
+    ],
+  },
+  "wi-h2": {
+    intro: "Wiskunde H2 — Breuken. Geef je antwoord als breuk, zo eenvoudig mogelijk (bijv. 3/4).",
+    vragen: [
+      { vraag: "1/4 + 2/4 = ?", open: true, antwoorden: ["3/4"] },
+      { vraag: "Vereenvoudig 6/9.", open: true, antwoorden: ["2/3"] },
+      { vraag: "Welke breuk is het grootst?", opties: ["3/5", "1/2", "2/3"], juist: 2 },
+      {
+        vraag: "1/2 + 1/4 = ?",
+        open: true,
+        antwoorden: ["3/4"],
+        uitleg: "1/2 = 2/4, dus 2/4 + 1/4 = 3/4.",
+      },
+      { vraag: "Hoeveel is 1/3 van 18?", open: true, antwoorden: ["6"] },
+      { vraag: "Welke breuk is gelijk aan 0,75?", opties: ["7/5", "3/4", "1/75"], juist: 1 },
+    ],
+  },
+  "bio-cel": {
+    intro: "Biologie paragraaf 2.1 — De cel. Alle organismen zijn opgebouwd uit cellen.",
+    vragen: [
+      {
+        vraag: "Wat heeft een plantencel wél en een dierlijke cel niet?",
+        opties: ["Een celkern", "Een celwand", "Cytoplasma"],
+        juist: 1,
+      },
+      {
+        vraag: "Waar zit het erfelijk materiaal?",
+        opties: ["In de celkern", "In de vacuole", "In de celwand"],
+        juist: 0,
+      },
+      {
+        vraag: "Met welk instrument bekijk je cellen?",
+        open: true,
+        antwoorden: ["microscoop", "een microscoop", "de microscoop"],
+      },
+      {
+        vraag: "Waar vindt fotosynthese plaats?",
+        opties: ["In de celkern", "In het celmembraan", "In de bladgroenkorrels"],
+        juist: 2,
+      },
+      {
+        vraag: "Zijn alle organismen opgebouwd uit cellen?",
+        opties: ["Nee, alleen dieren", "Ja", "Nee, alleen planten"],
+        juist: 1,
+      },
+      {
+        vraag: "Hoe heet het dunne vliesje om elke cel?",
+        open: true,
+        antwoorden: ["celmembraan", "het celmembraan", "membraan"],
+      },
+    ],
+  },
+  "gs-romeinen": {
+    intro:
+      "Geschiedenis paragraaf 2.1 — De Romeinen in Nederland. Een deel van Nederland hoorde bij het Romeinse Rijk; de Rijn was de grens.",
+    vragen: [
+      {
+        vraag: "Welke rivier was in Nederland de grens van het Romeinse Rijk?",
+        opties: ["De Maas", "De Rijn", "De IJssel"],
+        juist: 1,
+      },
+      {
+        vraag: "Hoe noemen we die grens?",
+        opties: ["Het castellum", "De terp", "De limes"],
+        juist: 2,
+      },
+      {
+        vraag: "Bij welk tijdvak hoort de Romeinse tijd?",
+        opties: ["Grieken en Romeinen", "Monniken en ridders", "Jagers en boeren"],
+        juist: 0,
+      },
+      {
+        vraag: "Hoe heet een Romeins fort?",
+        open: true,
+        antwoorden: ["castellum", "een castellum"],
+      },
+      {
+        vraag: "Welke stad was al een Romeinse nederzetting?",
+        opties: ["Lelystad", "Nijmegen", "Almere"],
+        juist: 1,
+      },
+      {
+        vraag: "Wat brachten de Romeinen naar onze streken?",
+        opties: ["Elektriciteit", "Treinen", "Wegen en stenen gebouwen"],
+        juist: 2,
+      },
+    ],
+  },
+  "en-unit2": {
+    intro:
+      "Engels unit 2 — Hobbies. Let op: bij he, she en it komt er een -s achter het werkwoord (she plays).",
+    vragen: [
+      { vraag: "Vertaal naar het Engels: tekenen", open: true, antwoorden: ["to draw", "draw"] },
+      { vraag: "Vertaal naar het Engels: koken", open: true, antwoorden: ["to cook", "cook"] },
+      {
+        vraag: "Vul in (to play): Mo ___ football every Saturday.",
+        open: true,
+        antwoorden: ["plays"],
+        uitleg: "Mo = he → plays.",
+      },
+      { vraag: "Vul in (to like): My friends ___ gaming.", open: true, antwoorden: ["like"] },
+      {
+        vraag: "Welke zin is goed?",
+        opties: ["She watch TV.", "She watchs TV.", "She watches TV."],
+        juist: 2,
+        uitleg: "Na -ch komt -es: watches.",
+      },
+      {
+        vraag: "Vertaal naar het Nederlands: I am good at swimming.",
+        open: true,
+        antwoorden: ["ik ben goed in zwemmen"],
+      },
+    ],
+  },
+  "fr-unite2": {
+    intro: "Frans unité 2 — Avoir (hebben) en être (zijn). Die twee heb je in elke zin nodig!",
+    vragen: [
+      { vraag: "Vul in: J'___ douze ans.", opties: ["suis", "ai", "as"], juist: 1 },
+      { vraag: "Vul in: Tu ___ très sympa.", opties: ["es", "as", "est"], juist: 0 },
+      { vraag: "Vul in: Elle ___ un chat.", opties: ["est", "ai", "a"], juist: 2 },
+      { vraag: "Vertaal naar het Frans: ik ben", open: true, antwoorden: ["je suis"] },
+      { vraag: "Vertaal naar het Frans: hij heeft", open: true, antwoorden: ["il a"] },
+      {
+        vraag: "Wat betekent: Nous avons un test demain.",
+        opties: [
+          "Wij hadden gisteren een toets.",
+          "Wij hebben morgen een toets.",
+          "Wij zijn morgen een toets.",
+        ],
+        juist: 1,
+      },
+    ],
+  },
   "wi-opdr": {
     intro:
       "Wiskunde brugklas — hoofdstuk Getallen & Verbanden. Typ je antwoord zelf in (geen rekenmachine!). Kommagetallen mag je met een komma of punt schrijven.",
@@ -1447,9 +1758,66 @@ export const BADGES: Record<string, { naam: string; icon: string; uitleg: string
   },
   perfect: { naam: "Foutloos", icon: "💯", uitleg: "Een huiswerk-minigame met 3 sterren gehaald." },
   snelheid: { naam: "Gangenraket", icon: "🚀", uitleg: "Een lokaal gevonden binnen 6 seconden." },
+  vriendenclub: {
+    naam: "Vriendenclub",
+    icon: "👫",
+    uitleg: "Met drie klasgenoten echt vrienden geworden.",
+  },
   boekenwurm: {
     naam: "Boekenwurm",
     icon: "🐛",
     uitleg: "Snel en foutloos een leesboek gevonden in de mediatheek.",
   },
 };
+
+/** Toetsvragen van week 2. */
+export const TEST_QUESTIONS_WEEK2: Question[] = [
+  {
+    vraag: "Wat is de verleden tijd van 'horen' (hij)?",
+    opties: ["hoorte", "hoorde", "hoord"],
+    juist: 1,
+  },
+  { vraag: "Vereenvoudig 8/12.", opties: ["3/4", "1/2", "2/3"], juist: 2 },
+  {
+    vraag: "Welke rivier was de grens van het Romeinse Rijk in Nederland?",
+    opties: ["De Rijn", "De Maas", "De Schelde"],
+    juist: 0,
+  },
+  {
+    vraag: "Wat heeft een plantencel wél?",
+    opties: ["Botten", "Een celwand", "Een hart"],
+    juist: 1,
+  },
+  { vraag: "She ___ (to play) tennis.", opties: ["play", "playing", "plays"], juist: 2 },
+  { vraag: "J'___ un frère.", opties: ["ai", "suis", "es"], juist: 0 },
+  {
+    vraag: "Op welke verdieping zit lokaal b230?",
+    opties: ["Begane grond", "1e verdieping", "2e verdieping"],
+    juist: 2,
+  },
+  {
+    vraag: "Je 3e uur valt uit. Wat is het slimst?",
+    opties: ["Zonder te vragen van school af", "Huiswerk maken in de mediatheek", "Naar huis gaan"],
+    juist: 1,
+  },
+  {
+    vraag: "Wat doe je met je kluiscode?",
+    opties: [
+      "Onthouden en aan niemand vertellen",
+      "Op je kluisdeur schrijven",
+      "Aan je klas vertellen",
+    ],
+    juist: 0,
+  },
+  { vraag: "1/2 + 1/4 = ?", opties: ["2/6", "3/4", "1/6"], juist: 1 },
+  {
+    vraag: "Wat is het lijdend voorwerp in: 'Sem leent een boek.'",
+    opties: ["Sem", "leent", "een boek"],
+    juist: 2,
+  },
+  {
+    vraag: "Je telefoon trilt in de les. Wat doe je op het Martinus?",
+    opties: ["Even snel kijken", "Laten zitten tot na schooltijd", "Opnemen"],
+    juist: 1,
+  },
+];

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BigButton, Card, Pill, SectionTitle } from "@/components/game/bits";
+import { KluisKaart, TussenuurKaart, isTussenuur, kluisNodig } from "@/components/game/Schooldag";
 import { SchoolMapGame } from "@/components/game/SchoolMap";
 import { SchoolMap3D } from "@/components/game/SchoolMap3D";
 import { ALL_ROOMS, LOKAAL_NAAM, SUBJECTS, VERDIEPING_NAAM } from "@/lib/game/data";
@@ -99,7 +100,15 @@ function SchoolPagina() {
         </Card>
       ) : null}
 
-      {bezig && vak && les && !state.lastResult ? (
+      {!state.lastResult && kluisNodig(state) ? (
+        <div className="mb-4">
+          <KluisKaart />
+        </div>
+      ) : !state.lastResult && isTussenuur(state) ? (
+        <div className="mb-4">
+          <TussenuurKaart />
+        </div>
+      ) : bezig && vak && les && !state.lastResult ? (
         <Card className="mb-4">
           <div className="mb-3 flex items-center justify-between gap-2">
             <p className="text-sm font-semibold text-muted-foreground">

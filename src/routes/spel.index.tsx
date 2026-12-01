@@ -3,16 +3,17 @@ import { useEffect, useState } from "react";
 import { LIVE_EVENTS, levelInfo, sterren } from "@/lib/game/events";
 import { Bar, BigButton, Card, Pill } from "@/components/game/bits";
 import { Cijferlijst } from "@/components/game/Cijferlijst";
+import {
+  KluisKaart,
+  KluisUitreiking,
+  TussenuurKaart,
+  UitvalMelding,
+  isTussenuur,
+  kluisNodig,
+} from "@/components/game/Schooldag";
 import { cijferLijst } from "@/lib/game/cijfers";
 import { doelLokaal, fmtTijd, useGame, volgendeLes, gemiddeldeScore } from "@/lib/game/state";
-import {
-  BACKPACK_ITEMS,
-  DAY_DATES,
-  DAY_NAMES,
-  HOMEWORK,
-  SCHEDULE,
-  SUBJECTS,
-} from "@/lib/game/data";
+import { BACKPACK_ITEMS, datumVan, DAY_NAMES, HOMEWORK, SCHEDULE, SUBJECTS } from "@/lib/game/data";
 
 export const Route = createFileRoute("/spel/")({
   component: Dashboard,
@@ -43,13 +44,19 @@ function Dashboard() {
         <div className="min-w-0">
           <p className="text-sm font-semibold text-brand">🎒 Brugklas</p>
           <h1 className="truncate text-2xl font-bold">
-            {DAY_NAMES[state.currentDag]} {DAY_DATES[state.currentDag]}
+            {DAY_NAMES[state.currentDag]} {datumVan(state.currentDag, state.week)}
           </h1>
         </div>
-        <Pill tone="brand">Dag {state.currentDag + 1} / 5</Pill>
+        <Pill tone="brand">
+          {state.week > 1 ? `Week ${state.week} · ` : ""}Dag {state.currentDag + 1} / 5
+        </Pill>
       </header>
 
       <Omroep />
+
+      <UitvalMelding />
+      {kluisNodig(state) ? <KluisKaart /> : null}
+      {isTussenuur(state) && !kluisNodig(state) ? <TussenuurKaart /> : null}
 
       <Card>
         <p className="text-sm font-semibold text-muted-foreground">🕐 {fmtTijd(state.minuten)}</p>
@@ -80,7 +87,8 @@ function Dashboard() {
             ) : (
               <p className="mt-2 text-sm font-semibold text-amber">⚠️ Je rugzak is nog leeg!</p>
             )}
-            <RoosterVandaag dag={state.currentDag} />
+            <KluisUitreiking />
+            <RoosterVandaag dag={state.currentDag} week={state.week} />
             <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
               <Link to="/spel/rugzak">
                 <BigButton variant="soft">🎒 Rugzak inpakken</BigButton>
@@ -92,14 +100,20 @@ function Dashboard() {
           </>
         ) : null}
 
-        {state.phase === "les" && les && vak ? (
+        {state.phase === "les" && (kluisNodig(state) || isTussenuur(state)) ? (
+          <p className="mt-2 text-sm font-semibold text-muted-foreground">
+            {kluisNodig(state) ? "👆 Eerst naar je kluisje." : "👆 Je hebt nu een tussenuur."}
+          </p>
+        ) : null}
+
+        {state.phase === "les" && les && vak && !kluisNodig(state) && !isTussenuur(state) ? (
           <>
             <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Volgende les
             </p>
             <h2 className="mt-1 text-2xl font-bold">
               {vak.icon} {vak.naam}
-              {heeftHw(les.subject, state.currentDag) ? (
+              {heeftHw(les.subject, state.currentDag, state.week) ? (
                 <span className="ml-2 rounded-md bg-amber/20 px-1.5 py-0.5 align-middle text-xs font-extrabold text-amber">
                   HW
                 </span>
@@ -331,12 +345,12 @@ function Omroep() {
 }
 
 /** Heb je voor dit vak vandaag huiswerk af te hebben? (zoals "HW" in Magister) */
-function heeftHw(vak: string, dag: number) {
-  return HOMEWORK.some((h) => h.subject === vak && h.deadlineDag === dag);
+function heeftHw(vak: string, dag: number, week: number) {
+  return HOMEWORK.some((h) => (h.week ?? 1) === week && h.subject === vak && h.deadlineDag === dag);
 }
 
 /** Het rooster van vandaag, zoals in Magister. */
-function RoosterVandaag({ dag }: { dag: number }) {
+function RoosterVandaag({ dag, week }: { dag: number; week: number }) {
   const lessen = SCHEDULE[dag] ?? [];
   return (
     <div className="mt-4 overflow-hidden rounded-2xl border border-border">
@@ -356,7 +370,7 @@ function RoosterVandaag({ dag }: { dag: number }) {
                 {v.icon} {v.roosterNaam}
               </span>
               <span className="font-mono text-xs text-muted-foreground">{v.lokaal}</span>
-              {heeftHw(l.subject, dag) ? (
+              {heeftHw(l.subject, dag, week) ? (
                 <span className="rounded bg-amber/20 px-1 text-[10px] font-extrabold text-amber">
                   HW
                 </span>

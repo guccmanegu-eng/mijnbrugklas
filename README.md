@@ -13,6 +13,9 @@ en een rapport. Geen echte cijfers, wel echte keuzes en gevolgen.
 | 🗺️ Lokaal zoeken | Zelf door de gangen lopen in 3D (of op de plattegrond), met Martinus-lokalen als b114 en gz1. De klok loopt echt door. |
 | 📖 Lessen | In elke les doe je een opdracht van dat vak, uitgelegd door een pratende docent. Dinsdag haal je een leesboek in de mediatheek. |
 | 📊 Cijfers | Een cijferlijst zoals in Magister: cijfer, weging en gemiddelde per vak. |
+| 🧑‍🤝‍🧑 Je klas | Vijf vaste klasgenoten; je keuzes bepalen of je vrienden wordt. |
+| 🔐 Kluisje & tussenuren | Elke ochtend je kluiscode intoetsen; valt er een les uit, dan kies je zelf wat je doet. |
+| 📅 Week 2 | Na het rapport (met een bericht van je coach) door naar een tweede week met nieuw huiswerk en een nieuwe toets. |
 | 🪧 Roosterwijzigingen | Check de roosterpaal, anders sta je voor een leeg lokaal. |
 | 📚 Huiswerk | Zes opdrachten (Nederlands, wiskunde, Engels, Frans, geschiedenis, biologie), elk met een bonus-minigame. |
 | 📅 Planning | Kies zelf wanneer je wat maakt; op tijd plannen levert punten op. |
