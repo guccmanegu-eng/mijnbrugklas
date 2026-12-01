@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normaliseer } from "@/lib/game/antwoord";
-import { EXERCISES, MEDIATHEEK, TEST_QUESTIONS } from "@/lib/game/data";
+import { EXERCISES, GEEN_LESLOKAAL, TEST_QUESTIONS } from "@/lib/game/data";
 import { schud } from "@/lib/game/random";
 import { initialState, laadSave, reducer, type GameState } from "@/lib/game/state";
 
@@ -193,11 +193,11 @@ describe("open situatie", () => {
   });
 });
 
-describe("mediatheek", () => {
-  it("is nooit het doel van een roosterwijziging", () => {
+describe("roosterwijziging", () => {
+  it("gaat nooit naar de aula, mediatheek of gymzaal", () => {
     for (let i = 0; i < 300; i++) {
       const st = reducer(nieuweWeek(), { type: "START_DAG" });
-      expect(st.wijziging?.lokaal).not.toBe(MEDIATHEEK);
+      if (st.wijziging) expect(GEEN_LESLOKAAL.has(st.wijziging.lokaal)).toBe(false);
     }
   });
 });

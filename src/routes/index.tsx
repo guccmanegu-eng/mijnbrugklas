@@ -10,7 +10,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Speel een hele schoolweek op het Martinuscollege in Grootebroek: rooster, lokalen als A2.21 en C0.04, huiswerk, planning, toetsen en echte keuzes.",
+          "Speel een hele schoolweek op het Martinuscollege in Grootebroek: rooster, lokalen als b114 en b221, huiswerk, planning, toetsen en echte keuzes.",
       },
       {
         property: "og:title",
@@ -32,7 +32,8 @@ const STAPPEN = [
   {
     icon: "📋",
     titel: "Je krijgt een rooster",
-    tekst: "Vijf dagen, echte Martinus-lokalen: A0.02, B1.12, C2.06. Niemand loopt met je mee.",
+    tekst:
+      "Vijf dagen, echte Martinus-lokalen: b026, b114, b221 en de gymzaal. Niemand loopt met je mee.",
   },
   {
     icon: "🎒",
@@ -42,7 +43,7 @@ const STAPPEN = [
   {
     icon: "⏰",
     titel: "Je moet op tijd zijn",
-    tekst: "Nog 3 minuten en jij staat in A0.02 terwijl je les in C0.04 is. Rennen of denken?",
+    tekst: "Nog 3 minuten en jij staat in b012 terwijl je les in b221 is. Rennen of denken?",
   },
   {
     icon: "📅",
@@ -97,9 +98,9 @@ function Home() {
             Overleef jij een week op het <span className="text-brand">Martinuscollege</span>? 🎒
           </h1>
           <p className="mt-5 max-w-2xl text-base text-muted-foreground sm:text-lg">
-            Vijf dagen, zeven lesuren, lokalen van A0.02 tot C2.06 en een rugzak die je zélf inpakt.
-            Kom je te laat, vergeet je je boek of plan je slim? Jij beslist — de school fluistert
-            niets voor.
+            Vijf dagen, lessen van 45 minuten, lokalen van b012 tot b245 en een rugzak die je zélf
+            inpakt. Kom je te laat, vergeet je je boek of plan je slim? Jij beslist — de school
+            fluistert niets voor.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:max-w-md sm:flex-row">
             <Link to="/profiel" className="flex-1">
@@ -151,7 +152,7 @@ function Home() {
           <Card className="bg-confetti bg-brand/8 text-center">
             <h2 className="text-2xl font-bold sm:text-3xl">Oefen het voordat het echt begint 🎈</h2>
             <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
-              Straks loop jij zelf van A0.02 naar C1.03. Hier oefen je dat alvast — met plezier,
+              Straks loop jij zelf van b026 naar b230. Hier oefen je dat alvast — met plezier,
               zonder zenuwen.
             </p>
             <Link to="/profiel" className="mx-auto mt-6 block max-w-xs">

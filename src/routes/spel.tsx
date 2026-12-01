@@ -1,6 +1,7 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppShell } from "@/components/game/AppShell";
+import { LesDialog } from "@/components/game/LesDialog";
 import { LiveEventDialog } from "@/components/game/LiveEventDialog";
 import { BigButton, Card } from "@/components/game/bits";
 import { useGame } from "@/lib/game/state";
@@ -62,7 +63,14 @@ function SpelLayout() {
 
   return (
     <AppShell>
-      {state.pendingEvent ? <LiveEventDialog /> : <SituationDialog />}
+      {/* eerst een live event, dan de lesopdracht, dan pas een keuzesituatie */}
+      {state.pendingEvent ? (
+        <LiveEventDialog />
+      ) : state.openLes ? (
+        <LesDialog />
+      ) : (
+        <SituationDialog />
+      )}
       <Outlet />
     </AppShell>
   );

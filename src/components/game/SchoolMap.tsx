@@ -28,16 +28,17 @@ export type RoomDef = {
   corridorY: number;
 };
 
-/* Kamers per vleugel: 3 boven de gang, 3 eronder */
+/* Kamers per verdieping: 3 boven de gang, 3 eronder.
+ * (In het spel liggen de verdiepingen naast elkaar; de zijgangen zijn de trappenhuizen.) */
 const ROOM_COLS = [
   { x: 3, w: 5, door: 4 },
   { x: 10, w: 6, door: 12 },
   { x: 18, w: 6, door: 20 },
 ];
 const WINGS = [
-  { rooms: ALL_ROOMS.A, corridor: 4, topY: 1, botY: 6 },
-  { rooms: ALL_ROOMS.B, corridor: 12, topY: 9, botY: 14 },
-  { rooms: ALL_ROOMS.C, corridor: 20, topY: 17, botY: 22 },
+  { rooms: ALL_ROOMS["0"], corridor: 4, topY: 1, botY: 6 },
+  { rooms: ALL_ROOMS["1"], corridor: 12, topY: 9, botY: 14 },
+  { rooms: ALL_ROOMS["2"], corridor: 20, topY: 17, botY: 22 },
 ];
 
 export const ROOMS: RoomDef[] = WINGS.flatMap((wing) =>

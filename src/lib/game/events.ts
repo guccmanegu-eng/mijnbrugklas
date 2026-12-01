@@ -18,7 +18,8 @@ export type GameId =
   | "woordregen"
   | "rekenrace"
   | "fietsen"
-  | "mediatheek";
+  | "mediatheek"
+  | "pionnen";
 
 /** Wat elke minigame teruggeeft. score = 0..1, punten = ruwe score voor highscores. */
 export type MiniResult = { score: number; punten: number; tekst: string };
@@ -52,12 +53,12 @@ export const LIVE_EVENTS: LiveEventDef[] = [
     id: "brand",
     icon: "🔥",
     titel: "BRANDALARM!",
-    kop: "Er is brand in vleugel C",
+    kop: "Er is brand op de 2e verdieping",
     alarm: true,
     toon: "rose",
     moment: "les",
     intro:
-      "Midden in de les gaat het brandalarm af. Dit is géén oefening: er komt rook uit het practicumlokaal in vleugel C. Je docent zegt: 'Alles laten liggen, rustig naar buiten!'",
+      "Midden in de les gaat het brandalarm af. Dit is géén oefening: er komt rook uit het practicumlokaal op de 2e verdieping. Je docent zegt: 'Alles laten liggen, rustig naar buiten!'",
     regels: [
       "Volg de groene nooduitgang-bordjes naar de verzamelplaats.",
       "Vermijd vuur en rook — rook maakt je trager.",
@@ -113,7 +114,7 @@ export const LIVE_EVENTS: LiveEventDef[] = [
     toon: "mint",
     moment: "pauze",
     intro:
-      "Op het Martinuscollege houdt elke klas om de beurt het schoolplein schoon. Vandaag is jouw klas aan de beurt. De mentor geeft je een grijper en vier afvalbakken.",
+      "Op het Martinuscollege houdt elke klas om de beurt het schoolplein schoon. Vandaag is jouw klas aan de beurt. Je coach geeft je een grijper en vier afvalbakken.",
     regels: [
       "Sorteer elk stuk afval in de goede bak.",
       "Papier, plastic & blik (PMD), GFT of restafval.",
@@ -182,12 +183,12 @@ export const LIVE_EVENTS: LiveEventDef[] = [
   {
     id: "mentor",
     icon: "🧑‍🏫",
-    titel: "Mentoruur",
+    titel: "Je coach",
     kop: "Ken jij je rooster al?",
     toon: "brand",
     moment: "les",
     intro:
-      "Je mentor doet een spelletje met de klas: 'Wie weet al welk vak in welk lokaal is? Wie het snelst alle paren vindt, wint!'",
+      "Je coach komt even langs en doet een spelletje met de klas: 'Wie weet al welk vak in welk lokaal is? Wie het snelst alle paren vindt, wint!'",
     regels: [
       "Draai steeds twee kaartjes om.",
       "Zoek het vak dat bij het lokaal hoort.",
@@ -214,28 +215,6 @@ export const LIVE_EVENTS: LiveEventDef[] = [
     game: "fietsen",
     effect: { zelfstandigheid: 5, verantwoordelijkheid: 3 },
     tip: "Fiets je naar school? Check 's avonds je banden en licht, en ga op tijd van huis.",
-  },
-  {
-    id: "mediatheek",
-    icon: "📚",
-    titel: "Leesboek halen",
-    kop: "Nederlands: op naar de mediatheek",
-    toon: "brand",
-    moment: "les",
-    vak: "nederlands",
-    eigenIntro: true,
-    aftellen: false,
-    intro:
-      "Midden in de les Nederlands zegt je docent: 'Pak je laptop! Iedereen zoekt vandaag een leesboek uit met Lezen voor de Lijst en haalt het meteen op in de mediatheek.'",
-    regels: [
-      "Doe de leestest op je laptop en kies een genre dat jij leuk vindt.",
-      "Zoek een boek op jouw niveau dat aanwezig is in de mediatheek.",
-      "Loop naar de mediatheek (A0.05) en vind het boek in de kast.",
-    ],
-    game: "mediatheek",
-    effect: { zelfstandigheid: 6, organisatie: 4, leren: 3 },
-    tip: "Op lezenvoordelijst.nl kun je zelf boeken op jouw niveau zoeken. Kies iets wat je écht leuk vindt: dan lees je het ook uit. En vraag gerust de mediathecaris om tips!",
-    badge: { id: "boekenwurm", minScore: 0.8 },
   },
 ];
 
@@ -302,6 +281,12 @@ export const ARCADE: ArcadeGame[] = [
     uitleg: "Kies een leesboek op je laptop en vind het in de mediatheek.",
     aftellen: false,
   },
+  {
+    id: "pionnen",
+    naam: "Pionnenrace",
+    icon: "🏃",
+    uitleg: "Tik de pionnen in de gymzaal aan van 1 tot 10. Zo snel als je kunt!",
+  },
 ];
 
 /* ---------- Effect-berekening ---------- */
@@ -325,16 +310,22 @@ export const sterren = (score: number) =>
 
 export type GeplandEvent = { dag: number; lesIndex: number; id: string };
 
+/** lesIndex-waarden waarop een event in de pauze valt (na het 2e en 5e uur). */
+const PAUZE_SLOTS = [2, 5];
+/** lesIndex-waarden waarop een event midden in een les valt. */
+const LES_SLOTS = [1, 3, 4, 6, 7];
+
 /**
  * Verdeel de events over de week.
- * - Maandag: mentoruur (rustige start).
+ * - Maandag: je coach komt langs (rustige start).
  * - Brand op dinsdag of woensdag.
- * - Pauze-events vallen na de ochtendpauze (les 3) of grote pauze (les 5).
+ * - Pauze-events vallen in de ochtendpauze (na het 2e uur) of de grote pauze (na het 5e uur).
+ *   Een event bij lesIndex i verschijnt zodra je in les i-1 bent aangekomen.
  */
 export function planEvents(
   lessenPerDag: number[],
   rnd: () => number = Math.random,
-  /** vak per les per dag; nodig om vak-events (bijv. mediatheek bij Nederlands) goed te plannen */
+  /** vak per les per dag; nodig om vak-events goed te plannen */
   vakken?: string[][],
 ): GeplandEvent[] {
   const shuffle = <T>(a: T[]) => {
@@ -355,9 +346,9 @@ export function planEvents(
     plan.push({ dag, lesIndex, id });
   };
   const slots = (dag: number, moment: EventMoment) =>
-    shuffle((moment === "pauze" ? [2, 4] : [1, 3, 5, 6]).filter((i) => vrij(dag, i)));
+    shuffle((moment === "pauze" ? PAUZE_SLOTS : LES_SLOTS).filter((i) => vrij(dag, i)));
 
-  // vast: mentoruur op maandag
+  // vast: de coach komt op maandag langs
   zet(0, 1, "mentor");
   // brand op dinsdag of woensdag
   const brandDag = 1 + Math.floor(rnd() * 2);

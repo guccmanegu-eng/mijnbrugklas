@@ -11,10 +11,11 @@ import { Hud, HudPill, clamp01, shuffle, type GameProps } from "./kit";
 type Kaart = { id: number; paar: number; voor: string; sub: string; soort: "vak" | "lokaal" };
 
 function maakKaarten(): Kaart[] {
-  const paren = [
-    ...Object.values(SUBJECTS).map((v) => ({ vak: `${v.icon}`, naam: v.naam, lokaal: v.lokaal })),
-    { vak: "🧑‍🏫", naam: "Mentoruur", lokaal: "A0.02" },
-  ];
+  // elk lokaal maar één keer (Frans en coachuur zitten allebei in b154)
+  const gezien = new Set<string>();
+  const paren = Object.values(SUBJECTS)
+    .filter((v) => (gezien.has(v.lokaal) ? false : (gezien.add(v.lokaal), true)))
+    .map((v) => ({ vak: `${v.icon}`, naam: v.naam, lokaal: v.lokaal }));
   const kaarten: Kaart[] = [];
   paren.forEach((p, i) => {
     kaarten.push({ id: i * 2, paar: i, voor: p.vak, sub: p.naam, soort: "vak" });

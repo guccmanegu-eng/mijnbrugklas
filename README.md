@@ -10,12 +10,14 @@ en een rapport. Geen echte cijfers, wel echte keuzes en gevolgen.
 | Onderdeel | Wat je doet |
 |---|---|
 | 🎒 Rugzak | 's Ochtends (of de avond ervoor) de juiste boeken inpakken. Tijdens de schooldag zit je rugzak dicht. |
-| 🗺️ Lokaal zoeken | Zelf door de gangen lopen in 3D (of op de plattegrond). De klok loopt echt door. |
+| 🗺️ Lokaal zoeken | Zelf door de gangen lopen in 3D (of op de plattegrond), met Martinus-lokalen als b114 en gz1. De klok loopt echt door. |
+| 📖 Lessen | In elke les doe je een opdracht van dat vak, uitgelegd door een pratende docent. Dinsdag haal je een leesboek in de mediatheek. |
+| 📊 Cijfers | Een cijferlijst zoals in Magister: cijfer, weging en gemiddelde per vak. |
 | 🪧 Roosterwijzigingen | Check de roosterpaal, anders sta je voor een leeg lokaal. |
-| 📚 Huiswerk | Vijf opdrachten (Nederlands, wiskunde, Engels, geschiedenis, biologie), elk met een bonus-minigame. |
+| 📚 Huiswerk | Zes opdrachten (Nederlands, wiskunde, Engels, Frans, geschiedenis, biologie), elk met een bonus-minigame. |
 | 📅 Planning | Kies zelf wanneer je wat maakt; op tijd plannen levert punten op. |
-| 📢 Live events | Brandalarm, stroomstoring, wesp in de klas, kantine-rush, leesboek halen in de mediatheek… elk met een eigen minigame. |
-| 🕹️ Speelhal | Alle 12 minigames vrij spelen en op records jagen. |
+| 📢 Live events | Brandalarm, stroomstoring, wesp in de klas, kantine-rush… elk met een eigen minigame. |
+| 🕹️ Speelhal | Alle 13 minigames vrij spelen en op records jagen. |
 | 📝 Toets & rapport | 12 vragen over de hele week, daarna een rapport met je sterke punten en tips. |
 
 De voortgang wordt alleen in de browser bewaard (`localStorage`). Er gaat niets naar een server

@@ -87,7 +87,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Oefen een hele schoolweek op het Martinuscollege in Grootebroek: rooster, lokalen als A2.21 en C0.04, huiswerk, planning en toetsen.",
+          "Oefen een hele schoolweek op het Martinuscollege in Grootebroek: rooster, lokalen als b114 en b221, huiswerk, planning en toetsen.",
       },
       { name: "author", content: "Martinuscollege Grootebroek" },
       { property: "og:title", content: "Brugklas Martinuscollege — oefen je eerste schoolweek" },

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { MEDIATHEEK } from "@/lib/game/data";
+import { LOKAAL_NAAM } from "@/lib/game/data";
 import { snd } from "@/lib/game/sound";
 import { cn } from "@/lib/utils";
 import { PadKnoppen, beweeg, useToetsen } from "./minigames/kit";
@@ -23,7 +23,8 @@ import {
  * Martinuscollege. Raycasting op een gewone 2D-canvas: geen extra
  * libraries nodig, werkt op elke laptop en Chromebook.
  *
- * - Elke vleugel heeft eigen kluisjeskleur (A blauw, B roze, C groen).
+ * - Elke verdieping heeft een eigen kluisjeskleur (0 blauw, 1 roze, 2 groen).
+ * - De zijgangen zijn de trappenhuizen tussen de verdiepingen.
  * - Op elke deur staat het lokaalnummer.
  * - Roosterpalen 🪧 in de gangen tonen roosterwijzigingen.
  * - Kompas + minikaart helpen je de weg te vinden.
@@ -45,9 +46,9 @@ const kamerOp = (x: number, y: number) =>
   ROOMS.find((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) ?? null;
 const vleugelVan = (y: number) => (y < 8.5 ? 0 : y < 16.5 ? 1 : 2);
 const VLEUGELS = [
-  { letter: "A", kleur: "#4f6fd0", donker: "#34509f" },
-  { letter: "B", kleur: "#d0587a", donker: "#a33c5b" },
-  { letter: "C", kleur: "#3fa36a", donker: "#2b7a4d" },
+  { letter: "0", kleur: "#4f6fd0", donker: "#34509f" },
+  { letter: "1", kleur: "#d0587a", donker: "#a33c5b" },
+  { letter: "2", kleur: "#3fa36a", donker: "#2b7a4d" },
 ];
 /** Bordjes aan het eind van elke gang */
 const BORD_MUREN = new Map<string, number>();
@@ -138,7 +139,7 @@ function maakTexturen(): Texturen {
     g.fillStyle = "#fff";
     g.textAlign = "center";
     g.font = "bold 12px sans-serif";
-    g.fillText("VLEUGEL", 48, 34);
+    g.fillText("VERDIEPING", 48, 34);
     g.font = "bold 34px sans-serif";
     g.fillText(v.letter, 48, 64);
     g.fillStyle = "#4a4652";
@@ -165,7 +166,8 @@ function maakTexturen(): Texturen {
     g.fillStyle = "rgba(255,255,255,0.6)";
     g.fillRect(42, 22, 4, 18);
     // naambordje
-    const media = r.code === MEDIATHEEK;
+    const naam = LOKAAL_NAAM[r.code];
+    const media = !!naam;
     g.fillStyle = media ? "#fff6d6" : "#ffffff";
     g.fillRect(media ? 20 : 26, 46, media ? 56 : 44, media ? 24 : 18);
     g.strokeStyle = v.donker;
@@ -179,7 +181,7 @@ function maakTexturen(): Texturen {
       g.font = "bold 11px sans-serif";
       g.fillText(r.code, 48, 53);
       g.font = "bold 8px sans-serif";
-      g.fillText("MEDIATHEEK", 48, 64);
+      g.fillText(naam!, 48, 64);
     } else {
       g.fillText(r.code, 48, 58);
     }
@@ -804,7 +806,7 @@ export function SchoolMap3D(props: Props) {
       >
         {bericht?.tekst ??
           props.hint ??
-          "Lees de bordjes op de deuren. Kluisjes: A = blauw, B = roze, C = groen. Een 🪧 roosterpaal laat wijzigingen zien."}
+          "Lees de bordjes: het 1e cijfer is de verdieping. Kluisjes: begane grond = blauw, 1e = roze, 2e = groen. Zijgangen = trappen. 🪧 = roosterpaal."}
       </p>
 
       <div className="relative overflow-hidden rounded-2xl border-2 border-border bg-ink">

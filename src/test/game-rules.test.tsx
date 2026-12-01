@@ -22,15 +22,15 @@ describe("roosterwijziging", () => {
     const st = {
       ...initialState,
       lessonIndex: 2,
-      wijziging: { lesIndex: 2, lokaal: "C2.06", gecheckt: false },
+      wijziging: { lesIndex: 2, lokaal: "b236", gecheckt: false },
     };
-    expect(doelLokaal(st)).toBe("C2.06");
+    expect(doelLokaal(st)).toBe("b236");
   });
   it("geeft niets voor een andere les", () => {
     const st = {
       ...initialState,
       lessonIndex: 1,
-      wijziging: { lesIndex: 2, lokaal: "C2.06", gecheckt: false },
+      wijziging: { lesIndex: 2, lokaal: "b236", gecheckt: false },
     };
     expect(doelLokaal(st)).toBeNull();
   });

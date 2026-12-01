@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { BigButton, Card, Pill, SectionTitle } from "@/components/game/bits";
 import { SchoolMapGame } from "@/components/game/SchoolMap";
 import { SchoolMap3D } from "@/components/game/SchoolMap3D";
-import { ALL_ROOMS, SUBJECTS } from "@/lib/game/data";
+import { ALL_ROOMS, LOKAAL_NAAM, SUBJECTS, VERDIEPING_NAAM } from "@/lib/game/data";
 import { doelLokaal, fmtTijd, useGame, volgendeLes } from "@/lib/game/state";
 import { cn } from "@/lib/utils";
 
@@ -62,7 +62,7 @@ function SchoolPagina() {
       <SectionTitle
         icon="🗺️"
         title="De school"
-        sub="Op het Martinuscollege lees je de code zo: A2.21 = vleugel A, tweede verdieping, lokaal 21."
+        sub="Op het Martinuscollege lees je de code zo: het eerste cijfer na de b is de verdieping. b221 = 2e verdieping, lokaal 21. gz1 = gymzaal 1."
       />
 
       {state.lastResult ? (
@@ -219,7 +219,7 @@ function SchoolPagina() {
           {(Object.keys(ALL_ROOMS) as (keyof typeof ALL_ROOMS)[]).map((gebouw) => (
             <div key={gebouw}>
               <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                Vleugel {gebouw}
+                {VERDIEPING_NAAM[gebouw]}
               </p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {ALL_ROOMS[gebouw].map((lokaal) => (
@@ -235,6 +235,11 @@ function SchoolPagina() {
                     )}
                   >
                     {lokaal}
+                    {LOKAAL_NAAM[lokaal] ? (
+                      <span className="block text-[10px] font-semibold uppercase tracking-wide opacity-70">
+                        {LOKAAL_NAAM[lokaal]!.toLowerCase()}
+                      </span>
+                    ) : null}
                   </div>
                 ))}
               </div>

@@ -1,4 +1,12 @@
-export type SubjectId = "nederlands" | "wiskunde" | "engels" | "biologie" | "geschiedenis";
+export type SubjectId =
+  | "nederlands"
+  | "wiskunde"
+  | "engels"
+  | "frans"
+  | "biologie"
+  | "geschiedenis"
+  | "lo"
+  | "coach";
 
 export type Subject = {
   id: SubjectId;
@@ -7,48 +15,96 @@ export type Subject = {
   lokaal: string;
   item: string;
   itemNaam: string;
+  /** afkorting zoals in Magister (netl, entl, fatl, …) */
+  afk: string;
+  /** volledige vaknaam zoals op het Martinus-rooster */
+  roosterNaam: string;
 };
 
+/*
+ * Lokalen zoals op het Martinuscollege: b + verdieping + nummer.
+ * b026 = begane grond, b114 = 1e verdieping, b221 = 2e verdieping. gz1 = gymzaal 1.
+ */
 export const SUBJECTS: Record<SubjectId, Subject> = {
   nederlands: {
     id: "nederlands",
     naam: "Nederlands",
+    roosterNaam: "Nederlandse taal en literatuur",
+    afk: "netl",
     icon: "🇳🇱",
-    lokaal: "B1.12",
+    lokaal: "b114",
     item: "nl-boek",
     itemNaam: "Nederlands boek",
   },
   wiskunde: {
     id: "wiskunde",
     naam: "Wiskunde",
+    roosterNaam: "wiskunde",
+    afk: "wis",
     icon: "➗",
-    lokaal: "C0.04",
+    lokaal: "b221",
     item: "wi-boek",
     itemNaam: "Wiskundeboek",
   },
   engels: {
     id: "engels",
     naam: "Engels",
+    roosterNaam: "Engelse taal en literatuur",
+    afk: "entl",
     icon: "🇬🇧",
-    lokaal: "A2.21",
+    lokaal: "b123",
     item: "en-boek",
     itemNaam: "Engels boek",
+  },
+  frans: {
+    id: "frans",
+    naam: "Frans",
+    roosterNaam: "Franse taal en literatuur",
+    afk: "fatl",
+    icon: "🇫🇷",
+    lokaal: "b154",
+    item: "fr-boek",
+    itemNaam: "Frans boek",
   },
   biologie: {
     id: "biologie",
     naam: "Biologie",
+    roosterNaam: "biologie",
+    afk: "bio",
     icon: "🧪",
-    lokaal: "C1.03",
+    lokaal: "b230",
     item: "bio-boek",
     itemNaam: "Biologieboek",
   },
   geschiedenis: {
     id: "geschiedenis",
     naam: "Geschiedenis",
+    roosterNaam: "geschiedenis",
+    afk: "ges",
     icon: "🏛️",
-    lokaal: "B0.08",
+    lokaal: "b026",
     item: "hw-boek",
     itemNaam: "Geschiedenisboek",
+  },
+  lo: {
+    id: "lo",
+    naam: "LO",
+    roosterNaam: "lichamelijke opvoeding",
+    afk: "lo",
+    icon: "🏃",
+    lokaal: "gz1",
+    item: "gymtas",
+    itemNaam: "Gymtas",
+  },
+  coach: {
+    id: "coach",
+    naam: "Coachuur",
+    roosterNaam: "coach uur",
+    afk: "coach",
+    icon: "🧭",
+    lokaal: "b154",
+    item: "agenda",
+    itemNaam: "Agenda",
   },
 };
 
@@ -61,6 +117,9 @@ export const BACKPACK_ITEMS: BackpackItem[] = [
   { id: "bio-boek", naam: "Biologieboek", icon: "🧪" },
   // id blijft "hw-boek" zodat oude opgeslagen rugzakken blijven werken
   { id: "hw-boek", naam: "Geschiedenisboek", icon: "📓" },
+  { id: "fr-boek", naam: "Frans boek", icon: "📙" },
+  { id: "gymtas", naam: "Gymtas", icon: "👟" },
+  { id: "agenda", naam: "Agenda", icon: "📒" },
   { id: "etui", naam: "Etui", icon: "✏️" },
 ];
 
@@ -80,60 +139,59 @@ const t = (tijd: string, subject: SubjectId): Lesson => {
   return { tijd, minuten: h * 60 + m, subject };
 };
 
+/*
+ * Bel-tijden van het Martinuscollege: lessen van 45 minuten.
+ * 1  08:20 · 2  09:05 · pauze 09:50–10:10 · 3  10:10 · 4  10:55 · 5  11:40
+ * grote pauze 12:25–12:55 · 6  12:55 · 7  13:40 · 8  14:25
+ */
+export const LESUREN = ["08:20", "09:05", "10:10", "10:55", "11:40", "12:55", "13:40", "14:25"];
+export const LESDUUR = 45;
+
+const dag = (...vakken: SubjectId[]) => vakken.map((v, i) => t(LESUREN[i]!, v));
+
 export const SCHEDULE: Lesson[][] = [
-  [
-    t("08:20", "nederlands"),
-    t("09:10", "wiskunde"),
-    t("10:20", "engels"),
-    t("11:10", "biologie"),
-    t("12:30", "geschiedenis"),
-    t("13:20", "wiskunde"),
-    t("14:10", "nederlands"),
-  ],
-  [
-    t("08:20", "engels"),
-    t("09:10", "wiskunde"),
-    t("10:20", "biologie"),
-    t("11:10", "nederlands"),
-    t("12:30", "geschiedenis"),
-    t("13:20", "engels"),
-    t("14:10", "wiskunde"),
-  ],
-  [
-    t("08:20", "nederlands"),
-    t("09:10", "biologie"),
-    t("10:20", "engels"),
-    t("11:10", "wiskunde"),
-    t("12:30", "geschiedenis"),
-  ],
-  [
-    t("08:20", "wiskunde"),
-    t("09:10", "nederlands"),
-    t("10:20", "engels"),
-    t("11:10", "biologie"),
-    t("12:30", "geschiedenis"),
-    t("13:20", "wiskunde"),
-    t("14:10", "engels"),
-  ],
-  [
-    t("08:20", "nederlands"),
-    t("09:10", "wiskunde"),
-    t("10:20", "engels"),
-    t("11:10", "biologie"),
-    t("12:30", "geschiedenis"),
-  ],
+  // maandag
+  dag("nederlands", "wiskunde", "engels", "frans", "biologie", "geschiedenis", "wiskunde"),
+  // dinsdag: 6e uur Nederlands = boek halen in de mediatheek
+  dag("frans", "engels", "wiskunde", "biologie", "geschiedenis", "nederlands", "wiskunde"),
+  // woensdag
+  dag("nederlands", "biologie", "engels", "wiskunde", "frans"),
+  // donderdag: coachuur en een blokuur LO
+  dag("wiskunde", "nederlands", "biologie", "engels", "geschiedenis", "coach", "lo", "lo"),
+  // vrijdag
+  dag("nederlands", "wiskunde", "engels", "frans", "biologie"),
 ];
 
+/** Na welk lesuur (index) begint een pauze? Na het 2e uur en na het 5e uur. */
+export const PAUZE_NA = [1, 4];
+
+/** Lokalen per verdieping (3 boven de gang, 3 eronder). */
 export const ALL_ROOMS = {
-  A: ["A0.02", "A0.05", "A1.14", "A1.18", "A2.21", "A2.24"],
-  B: ["B0.08", "B0.11", "B1.12", "B1.16", "B2.03", "B2.07"],
-  C: ["C0.04", "C0.09", "C1.03", "C1.10", "C2.02", "C2.06"],
+  "0": ["b012", "b018", "b023", "b025", "b026", "gz1"],
+  "1": ["b108", "b114", "b123", "b131", "b140", "b154"],
+  "2": ["b204", "b212", "b221", "b230", "b236", "b245"],
+};
+export type Verdieping = keyof typeof ALL_ROOMS;
+export const VERDIEPING_NAAM: Record<Verdieping, string> = {
+  "0": "Begane grond",
+  "1": "1e verdieping",
+  "2": "2e verdieping",
 };
 
-export const ROOM_LIST = [...ALL_ROOMS.A, ...ALL_ROOMS.B, ...ALL_ROOMS.C];
+export const ROOM_LIST = [...ALL_ROOMS["0"], ...ALL_ROOMS["1"], ...ALL_ROOMS["2"]];
 
-/** Lokaal A0.05 is de mediatheek (daar komen geen roosterwijzigingen naartoe). */
-export const MEDIATHEEK = "A0.05";
+/** Hier begint je dag (de aula, bij de ingang). */
+export const START_LOKAAL = "b012";
+/** De mediatheek (daar komen geen roosterwijzigingen naartoe). */
+export const MEDIATHEEK = "b018";
+/** Lokalen met een naambordje op de deur. */
+export const LOKAAL_NAAM: Record<string, string> = {
+  b012: "AULA",
+  b018: "MEDIATHEEK",
+  gz1: "GYMZAAL",
+};
+/** Hier kan geen les naartoe verplaatst worden. */
+export const GEEN_LESLOKAAL = new Set(["b012", "b018", "gz1"]);
 
 export type HomeworkDef = {
   id: string;
@@ -171,6 +229,13 @@ export const HOMEWORK: HomeworkDef[] = [
     titel: "Maak een presentatie",
     deadlineDag: 4,
     gegevenOpDag: 1,
+  },
+  {
+    id: "fr-woorden",
+    subject: "frans",
+    titel: "Leer de woordjes van unité 1",
+    deadlineDag: 2,
+    gegevenOpDag: 0,
   },
   {
     id: "bio-leven",
@@ -227,6 +292,19 @@ export const MINIGAMES: Record<string, MiniGameDef> = {
       ["pencil case", "etui"],
       ["to forget", "vergeten"],
       ["test", "toets"],
+    ],
+  },
+  "fr-woorden": {
+    type: "koppel",
+    titel: "Les mots",
+    uitleg: "Koppel elk Frans woord aan de Nederlandse vertaling.",
+    paren: [
+      ["bonjour", "goedendag"],
+      ["merci", "dank je"],
+      ["au revoir", "tot ziens"],
+      ["l'école", "de school"],
+      ["le livre", "het boek"],
+      ["la trousse", "het etui"],
     ],
   },
   "nl-h3": {
@@ -381,6 +459,39 @@ export const EXERCISES: Record<string, { intro?: string; vragen: Question[] }> =
       },
     ],
   },
+  "fr-woorden": {
+    intro:
+      "Frans unité 1 — Bonjour! Vertaal de woordjes. Accenten mag je weglaten, maar het is netter als je ze typt.",
+    vragen: [
+      { vraag: "Vertaal naar het Frans: dank je", open: true, antwoorden: ["merci"] },
+      {
+        vraag: "Vertaal naar het Frans: tot ziens",
+        open: true,
+        antwoorden: ["au revoir"],
+      },
+      {
+        vraag: "Vertaal naar het Nederlands: le cahier",
+        open: true,
+        antwoorden: ["het schrift", "schrift", "het schrijfboek"],
+      },
+      {
+        vraag: "Vertaal naar het Frans: de school",
+        open: true,
+        antwoorden: ["l'école", "l'ecole", "lécole", "l ecole"],
+      },
+      {
+        vraag: "Wat is het lidwoord? ___ table (de tafel)",
+        opties: ["le", "la", "les"],
+        juist: 1,
+        uitleg: "Table is vrouwelijk: la table.",
+      },
+      {
+        vraag: "Hoe zeg je 'Ik heet Sem'?",
+        opties: ["Je m'appelle Sem.", "Je suis appelle Sem.", "Moi nom Sem."],
+        juist: 0,
+      },
+    ],
+  },
   "en-woorden": {
     intro:
       "Engels unit 1 — School life. Vertaal de woorden en vul de zinnen aan. Let op je spelling!",
@@ -492,7 +603,7 @@ export const EXERCISES: Record<string, { intro?: string; vragen: Question[] }> =
   },
   "nl-h3": {
     intro:
-      "Nederlands hoofdstuk 3 — Lezen & taalverzorging.\n\nTekst: 'De eerste week'\nNoor (12) begon deze maand in de brugklas van het Martinuscollege. De eerste dagen verdwaalde ze twee keer: ze stond in A1.14 terwijl haar les in B1.14 was. 'Ik dacht dat de letter niet uitmaakte,' lacht ze. Inmiddels weet ze dat de letter de vleugel is en het eerste cijfer de verdieping. Toch vindt Noor plannen nog het lastigst. Daarom schrijft ze sinds vorige week elke avond in haar agenda wat ze de volgende dag moet meenemen.",
+      "Nederlands hoofdstuk 3 — Lezen & taalverzorging.\n\nTekst: 'De eerste week'\nNoor (12) begon deze maand in de brugklas van het Martinuscollege. De eerste dagen verdwaalde ze twee keer: ze stond in b141 terwijl haar les in b114 was. 'Ik had de cijfers omgedraaid,' lacht ze. Inmiddels weet ze dat het eerste cijfer de verdieping is en de rest het lokaal. Toch vindt Noor plannen nog het lastigst. Daarom schrijft ze sinds vorige week elke avond in haar agenda wat ze de volgende dag moet meenemen.",
     vragen: [
       {
         vraag: "In welk lokaal had Noor les toen ze verdwaalde?",
@@ -926,7 +1037,7 @@ export const SITUATIONS: Situation[] = [
     id: "s8",
     icon: "🗺️",
     titel: "Je bent verdwaald",
-    vraag: "Je vindt lokaal C1.03 niet. Wat doe je?",
+    vraag: "Je vindt lokaal b230 niet. Wat doe je?",
     opties: [
       {
         label: "Rondlopen tot ik het vind.",
@@ -935,9 +1046,9 @@ export const SITUATIONS: Situation[] = [
         effect: { tijdmanagement: -5 },
       },
       {
-        label: "De plattegrond bekijken en de letter van het gebouw volgen.",
+        label: "De plattegrond bekijken en het eerste cijfer van de code volgen.",
         feedback:
-          "Goed! Op het Martinuscollege zegt de code alles: C1.03 is vleugel C, eerste verdieping, lokaal 03.",
+          "Goed! Op het Martinuscollege zegt de code alles: b230 is de 2e verdieping (het eerste cijfer), lokaal 30.",
         goed: true,
         effect: { zelfstandigheid: 7, tijdmanagement: 5 },
       },
@@ -1146,9 +1257,9 @@ export const SITUATIONS: Situation[] = [
     vraag: "In de pauze zie je dat een klasgenoot steeds wordt uitgelachen. Wat doe je?",
     opties: [
       {
-        label: "Het aan de mentor vertellen.",
+        label: "Het aan je coach vertellen.",
         feedback:
-          "Heel goed. Dat is geen klikken, dat is helpen. De mentor kan er echt iets aan doen.",
+          "Heel goed. Dat is geen klikken, dat is helpen. Je coach kan er echt iets aan doen.",
         goed: true,
         effect: { verantwoordelijkheid: 9 },
       },
@@ -1160,7 +1271,7 @@ export const SITUATIONS: Situation[] = [
       },
       {
         label: "Bij die klasgenoot gaan zitten.",
-        feedback: "Mooi! Een beetje steun helpt al heel veel. Vertel het ook even aan je mentor.",
+        feedback: "Mooi! Een beetje steun helpt al heel veel. Vertel het ook even aan je coach.",
         goed: true,
         effect: { verantwoordelijkheid: 7, zelfstandigheid: 3 },
       },
@@ -1252,7 +1363,7 @@ export const TEST_QUESTIONS: Question[] = [
     juist: 0,
   },
   {
-    vraag: "Op welke verdieping zit lokaal C1.03?",
+    vraag: "Op welke verdieping zit lokaal b123?",
     opties: ["Begane grond", "Eerste verdieping", "Tweede verdieping"],
     juist: 1,
   },

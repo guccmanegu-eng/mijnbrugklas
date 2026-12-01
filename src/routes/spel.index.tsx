@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { LIVE_EVENTS, levelInfo, sterren } from "@/lib/game/events";
 import { Bar, BigButton, Card, Pill } from "@/components/game/bits";
+import { Cijferlijst } from "@/components/game/Cijferlijst";
+import { cijferLijst } from "@/lib/game/cijfers";
 import { doelLokaal, fmtTijd, useGame, volgendeLes, gemiddeldeScore } from "@/lib/game/state";
 import {
   BACKPACK_ITEMS,
@@ -78,6 +80,7 @@ function Dashboard() {
             ) : (
               <p className="mt-2 text-sm font-semibold text-amber">⚠️ Je rugzak is nog leeg!</p>
             )}
+            <RoosterVandaag dag={state.currentDag} />
             <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
               <Link to="/spel/rugzak">
                 <BigButton variant="soft">🎒 Rugzak inpakken</BigButton>
@@ -96,6 +99,11 @@ function Dashboard() {
             </p>
             <h2 className="mt-1 text-2xl font-bold">
               {vak.icon} {vak.naam}
+              {heeftHw(les.subject, state.currentDag) ? (
+                <span className="ml-2 rounded-md bg-amber/20 px-1.5 py-0.5 align-middle text-xs font-extrabold text-amber">
+                  HW
+                </span>
+              ) : null}
             </h2>
             <p className="text-sm text-muted-foreground">
               Lokaal {lokaal}
@@ -251,6 +259,18 @@ function Dashboard() {
         </Link>
       </div>
 
+      <Link to="/spel/voortgang" className="block">
+        <Card className="transition-transform hover:-translate-y-0.5">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-bold">📊 Laatste cijfers</p>
+            <span className="text-xs font-semibold text-brand">Alle cijfers →</span>
+          </div>
+          <div className="mt-1">
+            <Cijferlijst regels={cijferLijst(state)} max={3} />
+          </div>
+        </Card>
+      </Link>
+
       {openDeadlines.length > 0 ? (
         <Card>
           <p className="text-sm font-bold">⏳ Deadlines die eraan komen</p>
@@ -306,6 +326,47 @@ function Omroep() {
       <p key={i} className="animate-pop-in truncate">
         {OMROEP[i]}
       </p>
+    </div>
+  );
+}
+
+/** Heb je voor dit vak vandaag huiswerk af te hebben? (zoals "HW" in Magister) */
+function heeftHw(vak: string, dag: number) {
+  return HOMEWORK.some((h) => h.subject === vak && h.deadlineDag === dag);
+}
+
+/** Het rooster van vandaag, zoals in Magister. */
+function RoosterVandaag({ dag }: { dag: number }) {
+  const lessen = SCHEDULE[dag] ?? [];
+  return (
+    <div className="mt-4 overflow-hidden rounded-2xl border border-border">
+      <p className="bg-secondary px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+        🗓️ Rooster {DAY_NAMES[dag]?.toLowerCase()}
+      </p>
+      <ul className="divide-y divide-border text-sm">
+        {lessen.map((l, i) => {
+          const v = SUBJECTS[l.subject];
+          return (
+            <li key={i} className="flex items-center gap-2.5 px-3 py-1.5">
+              <span className="w-4 text-right text-xs font-bold text-muted-foreground">
+                {i + 1}
+              </span>
+              <span className="w-11 font-mono text-xs tabular-nums">{l.tijd}</span>
+              <span className="min-w-0 flex-1 truncate">
+                {v.icon} {v.roosterNaam}
+              </span>
+              <span className="font-mono text-xs text-muted-foreground">{v.lokaal}</span>
+              {heeftHw(l.subject, dag) ? (
+                <span className="rounded bg-amber/20 px-1 text-[10px] font-extrabold text-amber">
+                  HW
+                </span>
+              ) : (
+                <span className="w-[22px]" />
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

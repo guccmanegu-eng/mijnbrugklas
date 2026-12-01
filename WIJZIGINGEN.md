@@ -1,14 +1,37 @@
 # Wat is er nieuw in de Brugklas-game
 
+## 🏫 Martinus-update: echt rooster, lesopdrachten en cijfers
+Gebaseerd op een echt Martinus-rooster uit Magister (alleen de opbouw, geen persoonlijke gegevens).
+- **Bel-tijden van het Martinus**: lessen van 45 minuten. 1e uur 08:20, 2e 09:05, pauze 09:50–10:10,
+  3e 10:10, 4e 10:55, 5e 11:40, grote pauze 12:25–12:55, 6e 12:55, 7e 13:40, 8e 14:25.
+  Pauze-events en de pauze-situatie vallen nu in die echte pauzes.
+- **Lokalen zoals op het Martinus**: `b` + verdieping + nummer (b026, b114, b123, b154, b221) en
+  gymzaal `gz1`. De drie gangen zijn nu de **begane grond, 1e en 2e verdieping** (kluisjes blauw/roze/groen);
+  de zijgangen zijn de trappenhuizen. Aula `b012`, mediatheek `b018`.
+- **Nieuwe vakken**: Frans (b154), LO (gz1, vergeet je **gymtas** niet!) en het **coachuur** (b154, neem je
+  agenda mee). Vaknamen zoals op het rooster ("Nederlandse taal en literatuur") en Magister-afkortingen
+  (netl, entl, fatl, wis, ges, bio, lo). "Mentor" heet nu "coach". Nieuw huiswerk: Frans woordjes.
+- **In elke les moet je iets doen.** Zodra je in het lokaal bent, begint de les: de docent legt uit
+  (pratende emoji met tekstballon) en jij doet een opdracht van dat vak: woordsoorten en d/t/dt,
+  Engelse en Franse woordjes, le/la, negatieve getallen en volgorde van bewerkingen, tijdvakken en bronnen,
+  levenskenmerken, een pionnenrace en penalty's bij LO, en slim plannen in het coachuur. Pas daarna kun
+  je door. Zonder gymtas sta je bij LO aan de kant (scheidsrechter, hooguit een voldoende).
+- **Cijfers zoals in Magister**: elke lesopdracht geeft een cijfer (x1), huiswerk x2, de toets x5.
+  LO en coachuur krijgen g/v/o. Zie "Laatste cijfers" op het dashboard en alles (met gemiddelden) bij
+  Mijn voortgang. Het dashboard toont 's ochtends het rooster van de dag met **HW**-labels.
+- **De mediatheek** is nu de vaste les Nederlands van dinsdag het 6e uur (geen willekeurig live event meer).
+- Nieuw spel in de speelhal: **Pionnenrace**.
+- Let op: oude opgeslagen spellen passen niet bij het nieuwe rooster, je begint opnieuw.
+
 ## 📚 Nieuw: leesboek halen in de mediatheek
-Midden in een les **Nederlands** zegt je docent ineens: laptops open, iedereen haalt een leesboek!
+In de les **Nederlands** zegt je docent ineens: laptops open, iedereen haalt een leesboek!
 - **Uitleg met een pratende docent** 👩‍🏫: tekstballon die letter voor letter verschijnt (met "bla-bla"-geluidje),
   over Lezen voor de Lijst en de leesniveaus.
 - **Laptop**: korte leestest (bepaalt niveau 1 of 2), daarna kies je zelf een genre. In de catalogus zoek je
   met filters (niveau, genre, aanwezig) en een zoekbalk een boek op jóúw niveau dat aanwezig is.
   Verkeerde keuze? De docent zegt waarom (uitgeleend, te moeilijk, te makkelijk, ander genre).
 - **Plaatscode in je agenda** (bijv. `SPA WIT` = kast Spanning, schrijver Wit…).
-- **Lopen in 3D** van B1.12 naar de mediatheek (**A0.05**, heeft nu een eigen deurbordje).
+- **Lopen in 3D** van b114 naar de mediatheek (**b018**, heeft een eigen deurbordje).
 - **In de mediatheek** legt de mediathecaris 🧑‍💼 uit hoe de kasten werken. Kies de goede kast en pak het
   juiste boek: ruggen staan op alfabet van de achternaam van de schrijver. Daarna scan je je pas bij de balie.
 - Nieuwe badge **🐛 Boekenwurm** (score ≥ 80%) en het spel **Boekenjacht** in de speelhal.
@@ -88,7 +111,7 @@ een tip voor "in het echt" en effect op je vaardigheden (beter spelen = beter ef
 | ⚽ Pauzetoernooi | Penalty-shootout met richten en kracht |
 | 🔐 Kluis op slot | Kluiskraker (code raden met 🟢/🟡-hints) |
 | 🐝 Wesp in de klas | Vang de wesp, niet je klasgenoten |
-| 🧑‍🏫 Mentoruur (maandag) | Rooster-memory: vak ↔ lokaal |
+| 🧑‍🏫 Je coach komt langs (maandag) | Rooster-memory: vak ↔ lokaal |
 | 🚲 Bus rijdt niet | Dijk-fietser: ontwijk tractors, schapen en plassen |
 
 Events worden aan het begin van de week ingepland (`planEvents` in `src/lib/game/events.ts`).

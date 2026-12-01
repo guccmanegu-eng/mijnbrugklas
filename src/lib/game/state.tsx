@@ -11,13 +11,17 @@ import {
 import {
   BADGES,
   ROOM_LIST,
+  START_LOKAAL,
   HOMEWORK,
-  MEDIATHEEK,
+  LESDUUR,
+  PAUZE_NA,
+  GEEN_LESLOKAAL,
   SCHEDULE,
   SITUATIONS,
   SKILL_META,
   SUBJECTS,
   type SkillId,
+  type SubjectId,
 } from "./data";
 import {
   EVENT_BY_ID,
@@ -28,6 +32,7 @@ import {
   type GameId,
   type GeplandEvent,
 } from "./events";
+import { LO_ZONDER_GYMTAS_MAX, lesOpdracht } from "./lessen";
 
 export type Phase = "setup" | "ochtend" | "les" | "avond" | "toets" | "klaar";
 
@@ -93,9 +98,22 @@ export type GameState = {
   highscores: Partial<Record<GameId, number>>;
   gespeeld: GameId[];
   snelsteRoute: number | null;
+  /** De les waar je nu in zit en waarvan je de lesopdracht nog moet doen. */
+  openLes: { dag: number; lesIndex: number } | null;
+  /** Resultaten van lesopdrachten (voor de cijferlijst). */
+  lesResultaten: LesResultaat[];
 };
 
-const STORAGE_KEY = "brugklas-save-v1";
+export type LesResultaat = {
+  dag: number;
+  lesIndex: number;
+  vak: SubjectId;
+  opdracht: string;
+  score: number;
+};
+
+// v2: Martinus-lokalen (b114, gz1, …) en nieuwe bel-tijden; oude saves passen niet meer
+const STORAGE_KEY = "brugklas-save-v2";
 
 const startSkills: Record<SkillId, number> = {
   planning: 65,
@@ -121,7 +139,7 @@ export const initialState: GameState = {
   phase: "setup",
   currentDag: 0,
   minuten: 8 * 60 + 15,
-  currentLokaal: "A0.02",
+  currentLokaal: START_LOKAAL,
   lessonIndex: 0,
   backpack: [],
   skills: { ...startSkills },
@@ -147,6 +165,8 @@ export const initialState: GameState = {
   highscores: {},
   gespeeld: [],
   snelsteRoute: null,
+  openLes: null,
+  lesResultaten: [],
 };
 
 export type Action =
@@ -174,6 +194,7 @@ export type Action =
   | { type: "EVENT_START"; id: string }
   | { type: "SPEELHAL_SCORE"; game: GameId; punten: number }
   | { type: "BONUS_XP"; xp: number; tekst?: string; perfect?: boolean; huiswerk?: string }
+  | { type: "LES_KLAAR"; score: number }
   | { type: "HYDRATE"; state: GameState };
 
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
@@ -279,7 +300,7 @@ export function reducer(state: GameState, action: Action): GameState {
       if (lessen.length > 1 && Math.random() < 0.7) {
         const lesIndex = 1 + Math.floor(Math.random() * (lessen.length - 1));
         const oud = SUBJECTS[lessen[lesIndex]!.subject].lokaal;
-        const opties = ROOM_LIST.filter((r) => r !== oud && r !== MEDIATHEEK);
+        const opties = ROOM_LIST.filter((r) => r !== oud && !GEEN_LESLOKAAL.has(r));
         wijziging = {
           lesIndex,
           lokaal: opties[Math.floor(Math.random() * opties.length)]!,
@@ -349,9 +370,11 @@ export function reducer(state: GameState, action: Action): GameState {
         besteStreak: Math.max(state.besteStreak ?? 0, streak),
         skills,
         // na de les: 5 minuten wisseltijd voor de volgende les
-        minuten: volgende ? volgende.minuten - 5 : les.minuten + 50,
+        minuten: volgende ? volgende.minuten - 5 : les.minuten + LESDUUR,
         currentLokaal: doel,
         lessonIndex,
+        // je zit nu in deze les: eerst de lesopdracht doen
+        openLes: { dag: state.currentDag, lesIndex: state.lessonIndex },
         lessenOpTijd: state.lessenOpTijd + (goed ? 1 : 0),
         lessenTeLaat: state.lessenTeLaat + (goed ? 0 : 1),
         vergetenItems: state.vergetenItems + (itemOk ? 0 : 1),
@@ -389,8 +412,8 @@ export function reducer(state: GameState, action: Action): GameState {
       );
       if (ev && !klaarMetDag) base = { ...base, pendingEvent: ev.id };
 
-      // Grote pauze (na het 4e uur): soms gebeurt er iets onverwachts
-      if (!klaarMetDag && lessonIndex === 4 && !base.pendingSituation) {
+      // Grote pauze (na het 5e uur): soms gebeurt er iets onverwachts
+      if (!klaarMetDag && lessonIndex === PAUZE_NA[1]! + 1 && !base.pendingSituation) {
         const sit = nextSituation(base);
         base = { ...base, situationQueue: sit.queue, pendingSituation: sit.pending };
       }
@@ -439,6 +462,53 @@ export function reducer(state: GameState, action: Action): GameState {
           {
             dag: state.currentDag,
             tekst: `${def.icon} ${def.titel.replace(/!$/, "")}: ${goed ? "goed afgehandeld" : "dat kon beter"} (${Math.round(score * 100)}%).`,
+            type: goed ? "goed" : "slecht",
+          },
+        ],
+      });
+    }
+
+    case "LES_KLAAR": {
+      const open = state.openLes;
+      if (!open) return state;
+      const opdracht = lesOpdracht(open.dag, open.lesIndex);
+      if (!opdracht) return { ...state, openLes: null };
+      // al gedaan (dubbelklik)? dan niets meer toevoegen
+      if (state.lesResultaten.some((r) => r.dag === open.dag && r.lesIndex === open.lesIndex))
+        return { ...state, openLes: null };
+      let score = Math.max(0, Math.min(1, action.score));
+      if (opdracht.vak === "lo" && !state.backpack.includes(SUBJECTS.lo.item))
+        score = Math.min(score, LO_ZONDER_GYMTAS_MAX);
+      const goed = score >= 0.55;
+      const skills = bump(
+        state.skills,
+        score >= 0.8 ? { leren: 3, zelfstandigheid: 1 } : goed ? { leren: 1 } : { leren: -2 },
+      );
+      const badges =
+        opdracht.soort === "mediatheek" && score >= 0.8 && !state.badges.includes("boekenwurm")
+          ? [...state.badges, "boekenwurm"]
+          : state.badges;
+      return withBadges({
+        ...state,
+        openLes: null,
+        skills,
+        badges,
+        xp: state.xp + 5 + Math.round(score * 10),
+        lesResultaten: [
+          ...state.lesResultaten,
+          {
+            dag: open.dag,
+            lesIndex: open.lesIndex,
+            vak: opdracht.vak,
+            opdracht: opdracht.id,
+            score,
+          },
+        ],
+        log: [
+          ...state.log,
+          {
+            dag: open.dag,
+            tekst: `${SUBJECTS[opdracht.vak].icon} Les ${SUBJECTS[opdracht.vak].naam}: ${opdracht.titel} (${Math.round(score * 100)}%).`,
             type: goed ? "goed" : "slecht",
           },
         ],
@@ -656,7 +726,7 @@ export function reducer(state: GameState, action: Action): GameState {
         phase: "ochtend",
         minuten: 8 * 60 + 15,
         lessonIndex: 0,
-        currentLokaal: "A0.02",
+        currentLokaal: START_LOKAAL,
         skills,
         homework: [...state.homework, ...nieuwHuiswerk],
         situationQueue: sit.queue,
@@ -754,6 +824,20 @@ export function laadSave(raw: unknown): GameState | null {
         ? st.pendingSituation
         : null,
     snelsteRoute: isNum(st.snelsteRoute) ? st.snelsteRoute : null,
+    openLes:
+      isObj(st.openLes) && isNum(st.openLes.dag) && isNum(st.openLes.lesIndex)
+        ? { dag: st.openLes.dag, lesIndex: st.openLes.lesIndex }
+        : null,
+    lesResultaten: st.lesResultaten.filter(
+      (r): r is LesResultaat =>
+        isObj(r) &&
+        isNum(r.dag) &&
+        isNum(r.lesIndex) &&
+        isNum(r.score) &&
+        typeof r.vak === "string" &&
+        r.vak in SUBJECTS &&
+        typeof r.opdracht === "string",
+    ),
     testScore:
       isObj(st.testScore) &&
       isNum(st.testScore.correct) &&
