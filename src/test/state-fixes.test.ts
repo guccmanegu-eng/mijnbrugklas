@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normaliseer } from "@/lib/game/antwoord";
-import { EXERCISES, TEST_QUESTIONS } from "@/lib/game/data";
+import { EXERCISES, MEDIATHEEK, TEST_QUESTIONS } from "@/lib/game/data";
 import { schud } from "@/lib/game/random";
 import { initialState, laadSave, reducer, type GameState } from "@/lib/game/state";
 
@@ -190,5 +190,14 @@ describe("open situatie", () => {
     const open = st.pendingSituation;
     st = reducer(st, { type: "VOLGENDE_DAG" });
     expect(st.pendingSituation).toBe(open);
+  });
+});
+
+describe("mediatheek", () => {
+  it("is nooit het doel van een roosterwijziging", () => {
+    for (let i = 0; i < 300; i++) {
+      const st = reducer(nieuweWeek(), { type: "START_DAG" });
+      expect(st.wijziging?.lokaal).not.toBe(MEDIATHEEK);
+    }
   });
 });

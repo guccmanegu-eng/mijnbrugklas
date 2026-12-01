@@ -42,6 +42,22 @@ describe("live events", () => {
     }
   });
 
+  it("plant de mediatheek-opdracht tijdens een les Nederlands", () => {
+    const vakken = SCHEDULE.map((d) => d.map((l) => l.subject));
+    for (let s = 1; s < 60; s++) {
+      const plan = planEvents(
+        SCHEDULE.map((d) => d.length),
+        seeded(s),
+        vakken,
+      );
+      const m = plan.find((p) => p.id === "mediatheek");
+      expect(m).toBeDefined();
+      // een event bij lesIndex i verschijnt tijdens les i-1
+      expect(SCHEDULE[m!.dag]![m!.lesIndex - 1]!.subject).toBe("nederlands");
+      expect(plan).toHaveLength(LIVE_EVENTS.length);
+    }
+  });
+
   it("geeft een beter effect bij een hogere score", () => {
     const brand = LIVE_EVENTS[0]!;
     const goed = eventEffect(brand, 1);

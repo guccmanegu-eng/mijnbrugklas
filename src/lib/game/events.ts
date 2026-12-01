@@ -17,7 +17,8 @@ export type GameId =
   | "memory"
   | "woordregen"
   | "rekenrace"
-  | "fietsen";
+  | "fietsen"
+  | "mediatheek";
 
 /** Wat elke minigame teruggeeft. score = 0..1, punten = ruwe score voor highscores. */
 export type MiniResult = { score: number; punten: number; tekst: string };
@@ -38,6 +39,12 @@ export type LiveEventDef = {
   effect: Partial<Record<SkillId, number>>;
   tip: string;
   badge?: { id: string; minScore: number };
+  /** Dit event gebeurt alleen tijdens een les van dit vak. */
+  vak?: string;
+  /** De minigame heeft een eigen verhaal-intro: sla het standaard introscherm over. */
+  eigenIntro?: boolean;
+  /** false = geen 3-2-1 aftellen voor de minigame. */
+  aftellen?: boolean;
 };
 
 export const LIVE_EVENTS: LiveEventDef[] = [
@@ -208,6 +215,28 @@ export const LIVE_EVENTS: LiveEventDef[] = [
     effect: { zelfstandigheid: 5, verantwoordelijkheid: 3 },
     tip: "Fiets je naar school? Check 's avonds je banden en licht, en ga op tijd van huis.",
   },
+  {
+    id: "mediatheek",
+    icon: "📚",
+    titel: "Leesboek halen",
+    kop: "Nederlands: op naar de mediatheek",
+    toon: "brand",
+    moment: "les",
+    vak: "nederlands",
+    eigenIntro: true,
+    aftellen: false,
+    intro:
+      "Midden in de les Nederlands zegt je docent: 'Pak je laptop! Iedereen zoekt vandaag een leesboek uit met Lezen voor de Lijst en haalt het meteen op in de mediatheek.'",
+    regels: [
+      "Doe de leestest op je laptop en kies een genre dat jij leuk vindt.",
+      "Zoek een boek op jouw niveau dat aanwezig is in de mediatheek.",
+      "Loop naar de mediatheek (A0.05) en vind het boek in de kast.",
+    ],
+    game: "mediatheek",
+    effect: { zelfstandigheid: 6, organisatie: 4, leren: 3 },
+    tip: "Op lezenvoordelijst.nl kun je zelf boeken op jouw niveau zoeken. Kies iets wat je écht leuk vindt: dan lees je het ook uit. En vraag gerust de mediathecaris om tips!",
+    badge: { id: "boekenwurm", minScore: 0.8 },
+  },
 ];
 
 export const EVENT_BY_ID: Record<string, LiveEventDef> = Object.fromEntries(
@@ -216,7 +245,13 @@ export const EVENT_BY_ID: Record<string, LiveEventDef> = Object.fromEntries(
 
 /* ---------- Speelhal (alle minigames vrij spelen) ---------- */
 
-export type ArcadeGame = { id: GameId; naam: string; icon: string; uitleg: string };
+export type ArcadeGame = {
+  id: GameId;
+  naam: string;
+  icon: string;
+  uitleg: string;
+  aftellen?: boolean;
+};
 
 export const ARCADE: ArcadeGame[] = [
   {
@@ -260,6 +295,13 @@ export const ARCADE: ArcadeGame[] = [
     icon: "➗",
     uitleg: "Zoveel mogelijk sommen in 45 seconden.",
   },
+  {
+    id: "mediatheek",
+    naam: "Boekenjacht",
+    icon: "📚",
+    uitleg: "Kies een leesboek op je laptop en vind het in de mediatheek.",
+    aftellen: false,
+  },
 ];
 
 /* ---------- Effect-berekening ---------- */
@@ -292,6 +334,8 @@ export type GeplandEvent = { dag: number; lesIndex: number; id: string };
 export function planEvents(
   lessenPerDag: number[],
   rnd: () => number = Math.random,
+  /** vak per les per dag; nodig om vak-events (bijv. mediatheek bij Nederlands) goed te plannen */
+  vakken?: string[][],
 ): GeplandEvent[] {
   const shuffle = <T>(a: T[]) => {
     const c = [...a];
@@ -320,23 +364,51 @@ export function planEvents(
   const brandSlot = slots(brandDag, "les")[0] ?? 3;
   zet(brandDag, brandSlot, "brand");
 
-  const rest = shuffle(LIVE_EVENTS.filter((e) => e.id !== "mentor" && e.id !== "brand"));
   const perDag = new Map<number, number>([
     [0, 1],
     [brandDag, 1],
   ]);
+  const erbij = (dag: number) => perDag.set(dag, (perDag.get(dag) ?? 0) + 1);
+
+  // Vak-events gebeuren tijdens een les van dat vak. Een event bij lesIndex i
+  // verschijnt zodra je in les i-1 bent aangekomen, dus kijk naar het vak van les i-1.
+  for (const ev of LIVE_EVENTS.filter((e) => e.vak)) {
+    const opties = shuffle(
+      [0, 1, 2, 3, 4].flatMap((dag) =>
+        [1, 2, 3, 4, 5, 6]
+          .filter(
+            (i) =>
+              vrij(dag, i) &&
+              (perDag.get(dag) ?? 0) < 2 &&
+              (!vakken || vakken[dag]?.[i - 1] === ev.vak),
+          )
+          .map((i) => [dag, i] as const),
+      ),
+    );
+    const keuze = opties[0];
+    if (!keuze) continue;
+    zet(keuze[0], keuze[1], ev.id);
+    erbij(keuze[0]);
+  }
+
+  const rest = shuffle(LIVE_EVENTS.filter((e) => e.id !== "mentor" && e.id !== "brand" && !e.vak));
   for (const ev of rest) {
-    // kies de dag met de minste events waar nog een slot vrij is
+    // kies de dag met de minste events waar nog een slot vrij is (liefst max 2 per dag)
     const dagen = shuffle([0, 1, 2, 3, 4]).sort(
       (a, b) => (perDag.get(a) ?? 0) - (perDag.get(b) ?? 0),
     );
-    for (const dag of dagen) {
-      if ((perDag.get(dag) ?? 0) >= 2) continue;
-      const slot = slots(dag, ev.moment)[0];
-      if (slot === undefined) continue;
-      zet(dag, slot, ev.id);
-      perDag.set(dag, (perDag.get(dag) ?? 0) + 1);
-      break;
+    let gezet = false;
+    for (const max of [2, 3]) {
+      for (const dag of dagen) {
+        if ((perDag.get(dag) ?? 0) >= max) continue;
+        const slot = slots(dag, ev.moment)[0];
+        if (slot === undefined) continue;
+        zet(dag, slot, ev.id);
+        erbij(dag);
+        gezet = true;
+        break;
+      }
+      if (gezet) break;
     }
   }
   return plan.sort((a, b) => a.dag - b.dag || a.lesIndex - b.lesIndex);

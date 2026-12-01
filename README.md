@@ -14,8 +14,8 @@ en een rapport. Geen echte cijfers, wel echte keuzes en gevolgen.
 | 🪧 Roosterwijzigingen | Check de roosterpaal, anders sta je voor een leeg lokaal. |
 | 📚 Huiswerk | Vijf opdrachten (Nederlands, wiskunde, Engels, geschiedenis, biologie), elk met een bonus-minigame. |
 | 📅 Planning | Kies zelf wanneer je wat maakt; op tijd plannen levert punten op. |
-| 📢 Live events | Brandalarm, stroomstoring, wesp in de klas, kantine-rush… elk met een eigen minigame. |
-| 🕹️ Speelhal | Alle 11 minigames vrij spelen en op records jagen. |
+| 📢 Live events | Brandalarm, stroomstoring, wesp in de klas, kantine-rush, leesboek halen in de mediatheek… elk met een eigen minigame. |
+| 🕹️ Speelhal | Alle 12 minigames vrij spelen en op records jagen. |
 | 📝 Toets & rapport | 12 vragen over de hele week, daarna een rapport met je sterke punten en tips. |
 
 De voortgang wordt alleen in de browser bewaard (`localStorage`). Er gaat niets naar een server

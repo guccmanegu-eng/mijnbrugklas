@@ -1,5 +1,21 @@
 # Wat is er nieuw in de Brugklas-game
 
+## 📚 Nieuw: leesboek halen in de mediatheek
+Midden in een les **Nederlands** zegt je docent ineens: laptops open, iedereen haalt een leesboek!
+- **Uitleg met een pratende docent** 👩‍🏫: tekstballon die letter voor letter verschijnt (met "bla-bla"-geluidje),
+  over Lezen voor de Lijst en de leesniveaus.
+- **Laptop**: korte leestest (bepaalt niveau 1 of 2), daarna kies je zelf een genre. In de catalogus zoek je
+  met filters (niveau, genre, aanwezig) en een zoekbalk een boek op jóúw niveau dat aanwezig is.
+  Verkeerde keuze? De docent zegt waarom (uitgeleend, te moeilijk, te makkelijk, ander genre).
+- **Plaatscode in je agenda** (bijv. `SPA WIT` = kast Spanning, schrijver Wit…).
+- **Lopen in 3D** van B1.12 naar de mediatheek (**A0.05**, heeft nu een eigen deurbordje).
+- **In de mediatheek** legt de mediathecaris 🧑‍💼 uit hoe de kasten werken. Kies de goede kast en pak het
+  juiste boek: ruggen staan op alfabet van de achternaam van de schrijver. Daarna scan je je pas bij de balie.
+- Nieuwe badge **🐛 Boekenwurm** (score ≥ 80%) en het spel **Boekenjacht** in de speelhal.
+- De mediatheek is nooit het doel van een roosterwijziging. Events met een vak worden gepland tijdens een
+  les van dat vak (`vak` in `LiveEventDef`); events kunnen een eigen intro hebben en het 3-2-1 overslaan.
+- Alle boeken in het spel zijn verzonnen.
+
 ## 🧹 Kleine ronde (december 2026)
 - **Logo linksboven** staat nu bovenaan links, groot en scherp, met "Brugklas-game · Grootebroek" eronder.
   Voorheen stonden logo en titel naast elkaar in de smalle zijbalk en werd de titel afgekapt.

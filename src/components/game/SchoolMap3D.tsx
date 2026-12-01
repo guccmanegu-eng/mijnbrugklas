@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { MEDIATHEEK } from "@/lib/game/data";
 import { snd } from "@/lib/game/sound";
 import { cn } from "@/lib/utils";
 import { PadKnoppen, beweeg, useToetsen } from "./minigames/kit";
@@ -164,16 +165,24 @@ function maakTexturen(): Texturen {
     g.fillStyle = "rgba(255,255,255,0.6)";
     g.fillRect(42, 22, 4, 18);
     // naambordje
-    g.fillStyle = "#ffffff";
-    g.fillRect(26, 48, 44, 18);
+    const media = r.code === MEDIATHEEK;
+    g.fillStyle = media ? "#fff6d6" : "#ffffff";
+    g.fillRect(media ? 20 : 26, 46, media ? 56 : 44, media ? 24 : 18);
     g.strokeStyle = v.donker;
     g.lineWidth = 2;
-    g.strokeRect(26, 48, 44, 18);
+    g.strokeRect(media ? 20 : 26, 46, media ? 56 : 44, media ? 24 : 18);
     g.fillStyle = "#1f2440";
     g.font = "bold 13px sans-serif";
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.fillText(r.code, 48, 58);
+    if (media) {
+      g.font = "bold 11px sans-serif";
+      g.fillText(r.code, 48, 53);
+      g.font = "bold 8px sans-serif";
+      g.fillText("MEDIATHEEK", 48, 64);
+    } else {
+      g.fillText(r.code, 48, 58);
+    }
     // klink
     g.fillStyle = "#e6e6ea";
     g.fillRect(64, 72, 6, 3);
@@ -194,6 +203,12 @@ type Props = {
   onArrive: (lokaal: string, info: Aankomst) => void;
   onStar: () => void;
   onRoosterpaal?: () => void;
+  /** Uitlegregel onder de HUD (standaard: uitleg over bordjes en kluisjes). */
+  hint?: string;
+  /** Melding als je tijd op is (standaard: "De bel gaat!…"). */
+  belTekst?: string;
+  /** Naam van de bestemming in de "Gevonden!"-melding (standaard: het lokaalnummer). */
+  doelNaam?: string;
 };
 
 type Sprite = { x: number; y: number; e: string; schaal: number; hoog?: number; npc?: boolean };
@@ -304,7 +319,7 @@ export function SchoolMap3D(props: Props) {
           if (!s.belGegaan && min > cbs.current.minutenOver) {
             s.belGegaan = true;
             snd.bel();
-            meld("🔔 De bel gaat! Je les is begonnen — schiet op!", "bad");
+            meld(cbs.current.belTekst ?? "🔔 De bel gaat! Je les is begonnen — schiet op!", "bad");
           }
         }
 
@@ -420,7 +435,7 @@ export function SchoolMap3D(props: Props) {
               fouten: s.fouten,
               seconden: Math.round(s.sec),
             };
-            meld(`🎉 Gevonden! Welkom in ${kamer.code}.`, "good", 5);
+            meld(`🎉 Gevonden! Welkom in ${cbs.current.doelNaam ?? kamer.code}.`, "good", 5);
             window.setTimeout(() => cbs.current.onArrive(kamer.code, info), 1100);
           } else if (kamer.code === s.target) {
             s.fouten++;
@@ -788,6 +803,7 @@ export function SchoolMap3D(props: Props) {
         )}
       >
         {bericht?.tekst ??
+          props.hint ??
           "Lees de bordjes op de deuren. Kluisjes: A = blauw, B = roze, C = groen. Een 🪧 roosterpaal laat wijzigingen zien."}
       </p>
 

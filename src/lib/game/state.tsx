@@ -12,6 +12,7 @@ import {
   BADGES,
   ROOM_LIST,
   HOMEWORK,
+  MEDIATHEEK,
   SCHEDULE,
   SITUATIONS,
   SKILL_META,
@@ -237,7 +238,11 @@ export function reducer(state: GameState, action: Action): GameState {
         classType: action.classType,
         phase: "ochtend",
         situationQueue: shuffle(SITUATIONS.map((s) => s.id)),
-        eventPlan: planEvents(SCHEDULE.map((d) => d.length)),
+        eventPlan: planEvents(
+          SCHEDULE.map((d) => d.length),
+          Math.random,
+          SCHEDULE.map((d) => d.map((l) => l.subject)),
+        ),
         // speelhal-records blijven bewaard tussen weken
         highscores: state.highscores,
         gespeeld: state.gespeeld,
@@ -274,7 +279,7 @@ export function reducer(state: GameState, action: Action): GameState {
       if (lessen.length > 1 && Math.random() < 0.7) {
         const lesIndex = 1 + Math.floor(Math.random() * (lessen.length - 1));
         const oud = SUBJECTS[lessen[lesIndex]!.subject].lokaal;
-        const opties = ROOM_LIST.filter((r) => r !== oud);
+        const opties = ROOM_LIST.filter((r) => r !== oud && r !== MEDIATHEEK);
         wijziging = {
           lesIndex,
           lokaal: opties[Math.floor(Math.random() * opties.length)]!,

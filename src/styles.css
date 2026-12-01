@@ -215,6 +215,50 @@
     radial-gradient(circle at 26% 84%, color-mix(in oklab, var(--rose) 35%, transparent) 0 4px, transparent 5px);
 }
 
+@keyframes praat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-4px) rotate(-4deg);
+  }
+  75% {
+    transform: translateY(-1px) rotate(4deg);
+  }
+}
+
+@utility animate-praat {
+  animation: praat 0.42s ease-in-out infinite;
+}
+
+@keyframes boek-uit {
+  from {
+    transform: translateY(0) rotate(0deg);
+  }
+  to {
+    transform: translateY(-34px) rotate(-8deg);
+  }
+}
+
+@utility animate-boek-uit {
+  animation: boek-uit 0.5s ease-out forwards;
+}
+
+@keyframes scanlijn {
+  0%,
+  100% {
+    top: 8%;
+  }
+  50% {
+    top: 88%;
+  }
+}
+
+@utility animate-scan {
+  animation: scanlijn 0.9s ease-in-out infinite;
+}
+
 @keyframes shake {
   0%,
   100% {

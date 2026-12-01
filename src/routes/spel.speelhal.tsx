@@ -63,6 +63,7 @@ function SpeelhalPagina() {
             <GameHost
               key={ronde}
               game={game.id}
+              aftellen={game.aftellen !== false}
               onKlaar={(r) => {
                 const record = r.punten > (state.highscores[game.id] ?? 0);
                 dispatch({ type: "SPEELHAL_SCORE", game: game.id, punten: r.punten });

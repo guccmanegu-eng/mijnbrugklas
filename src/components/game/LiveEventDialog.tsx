@@ -21,7 +21,7 @@ export function LiveEventDialog() {
   const [res, setRes] = useState<MiniResult | null>(null);
 
   useEffect(() => {
-    setFase("intro");
+    setFase(def?.eigenIntro ? "spel" : "intro");
     setRes(null);
     if (!def) return;
     if (def.alarm) snd.sirene();
@@ -119,6 +119,7 @@ export function LiveEventDialog() {
             </div>
             <GameHost
               game={def.game}
+              aftellen={def.aftellen !== false}
               onKlaar={(r) => {
                 setRes(r);
                 setFase("klaar");

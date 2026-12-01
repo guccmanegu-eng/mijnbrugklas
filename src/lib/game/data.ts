@@ -132,6 +132,9 @@ export const ALL_ROOMS = {
 
 export const ROOM_LIST = [...ALL_ROOMS.A, ...ALL_ROOMS.B, ...ALL_ROOMS.C];
 
+/** Lokaal A0.05 is de mediatheek (daar komen geen roosterwijzigingen naartoe). */
+export const MEDIATHEEK = "A0.05";
+
 export type HomeworkDef = {
   id: string;
   subject: SubjectId;
@@ -1333,4 +1336,9 @@ export const BADGES: Record<string, { naam: string; icon: string; uitleg: string
   },
   perfect: { naam: "Foutloos", icon: "💯", uitleg: "Een huiswerk-minigame met 3 sterren gehaald." },
   snelheid: { naam: "Gangenraket", icon: "🚀", uitleg: "Een lokaal gevonden binnen 6 seconden." },
+  boekenwurm: {
+    naam: "Boekenwurm",
+    icon: "🐛",
+    uitleg: "Snel en foutloos een leesboek gevonden in de mediatheek.",
+  },
 };

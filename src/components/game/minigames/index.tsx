@@ -8,6 +8,7 @@ import { Evacuatie } from "./Evacuatie";
 import { Fietsen } from "./Fietsen";
 import { Kantine } from "./Kantine";
 import { Kluiskraker } from "./Kluiskraker";
+import { Mediatheek } from "./Mediatheek";
 import { Memory } from "./Memory";
 import { Penalty } from "./Penalty";
 import { Stroomstoring } from "./Stroomstoring";
@@ -33,6 +34,7 @@ export const GAMES: Record<GameId, ComponentType<GameProps>> = {
   woordregen: Woordregen,
   rekenrace: Rekenrace,
   fietsen: Fietsen,
+  mediatheek: Mediatheek,
 };
 
 /** Toont 3-2-1 en start dan de minigame. */
