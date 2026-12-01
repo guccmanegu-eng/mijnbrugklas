@@ -52,9 +52,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="mx-auto flex w-full max-w-6xl">
         <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-1 overflow-y-auto border-r border-border p-5 lg:flex">
-          <Link to="/" className="mb-6 flex items-center gap-2.5">
-            <img src={logo.url} alt="Martinuscollege" className="h-16 w-auto animate-float-slow" />
-            <span className="leading-tight">
+          <Link to="/" className="-mt-2 mb-6 -ml-2 flex flex-col items-start gap-1">
+            <img
+              src={logo.url}
+              alt="Martinuscollege"
+              className="h-auto w-full max-w-[210px] animate-float-slow"
+            />
+            <span className="pl-3 leading-tight">
               <span className="block text-lg font-extrabold">Brugklas-game</span>
               <span className="block text-[11px] font-bold uppercase tracking-wider text-rose">
                 Grootebroek

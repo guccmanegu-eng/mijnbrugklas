@@ -209,7 +209,7 @@
 
 @utility bg-confetti {
   background-image:
-    radial-gradient(circle at 12% 18%, color-mix(in oklab, var(--amber) 45%, transparent) 0 6px, transparent 7px),
+    radial-gradient(circle at 93% 50%, color-mix(in oklab, var(--amber) 45%, transparent) 0 6px, transparent 7px),
     radial-gradient(circle at 82% 12%, color-mix(in oklab, var(--mint) 45%, transparent) 0 5px, transparent 6px),
     radial-gradient(circle at 68% 78%, color-mix(in oklab, var(--brand) 30%, transparent) 0 7px, transparent 8px),
     radial-gradient(circle at 26% 84%, color-mix(in oklab, var(--rose) 35%, transparent) 0 4px, transparent 5px);

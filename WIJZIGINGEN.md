@@ -1,5 +1,14 @@
 # Wat is er nieuw in de Brugklas-game
 
+## 🧹 Kleine ronde (december 2026)
+- **Logo linksboven** staat nu bovenaan links, groot en scherp, met "Brugklas-game · Grootebroek" eronder.
+  Voorheen stonden logo en titel naast elkaar in de smalle zijbalk en werd de titel afgekapt.
+- **Gemiste deadline werd elke dag opnieuw bestraft** (−10 verantwoordelijkheid en een nieuwe
+  "Deadline gemist"-melding per avond). Nu één keer, op de avond van de deadline.
+- **Een open situatie** (keuzevraag) werd soms overschreven door de volgende voordat je hem beantwoordde.
+- Dashboard: de nog onbekende live events (vraagteken-tegels) zijn weer goed zichtbaar, en het
+  decoratieve bolletje op de Speelhal-kaart valt niet meer over het 🕹️-icoon.
+
 ## 🛠️ Onderhoudsronde (november 2026): bugs, valsspeel-lekken en inhoud
 
 ### Bugs opgelost

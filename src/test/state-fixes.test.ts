@@ -163,3 +163,32 @@ describe("schudden", () => {
     expect(lijst).toEqual([1, 2, 3, 4, 5, 6]);
   });
 });
+
+describe("gemiste deadline", () => {
+  it("wordt maar één keer bestraft, niet elke volgende dag opnieuw", () => {
+    let st = nieuweWeek();
+    const tel = (s: GameState) => s.log.filter((l) => l.tekst.startsWith("Deadline gemist")).length;
+    // nl-h3 heeft deadline dinsdag (1); we maken het nooit af en spelen door tot vrijdag.
+    for (let dag = 0; dag < 4; dag++) st = reducer(st, { type: "VOLGENDE_DAG" });
+    const gemistNl = st.log.filter(
+      (l) => l.tekst.startsWith("Deadline gemist") && l.dag === 1,
+    ).length;
+    expect(gemistNl).toBeGreaterThanOrEqual(1);
+    // elke opdracht hoogstens één melding
+    expect(tel(st)).toBeLessThanOrEqual(st.homework.length);
+  });
+});
+
+describe("open situatie", () => {
+  it("wordt niet overschreven door de volgende situatie", () => {
+    let st = nieuweWeek();
+    st = {
+      ...st,
+      pendingSituation: st.situationQueue[0] ?? null,
+      situationQueue: st.situationQueue.slice(1),
+    };
+    const open = st.pendingSituation;
+    st = reducer(st, { type: "VOLGENDE_DAG" });
+    expect(st.pendingSituation).toBe(open);
+  });
+});

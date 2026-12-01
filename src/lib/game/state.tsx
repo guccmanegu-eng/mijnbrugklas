@@ -216,6 +216,10 @@ function withBadges(state: GameState): GameState {
 }
 
 function nextSituation(state: GameState): { queue: string[]; pending: string | null } {
+  // Een situatie die nog open staat niet overschrijven: eerst die beantwoorden.
+  if (state.pendingSituation) {
+    return { queue: state.situationQueue, pending: state.pendingSituation };
+  }
   if (state.situationQueue.length === 0) return { queue: [], pending: null };
   const [first, ...rest] = state.situationQueue;
   return { queue: rest, pending: first ?? null };
@@ -603,7 +607,8 @@ export function reducer(state: GameState, action: Action): GameState {
       for (const def of HOMEWORK) {
         const hw = state.homework.find((h) => h.id === def.id);
         if (!hw) continue;
-        if (hw.completedDag === null && def.deadlineDag < nieuweDag) {
+        // Alleen straffen op de avond van de deadline zelf, niet elke volgende dag opnieuw.
+        if (hw.completedDag === null && def.deadlineDag === state.currentDag) {
           skills = bump(skills, { verantwoordelijkheid: -10, planning: -6 });
           log.push({
             dag: state.currentDag,

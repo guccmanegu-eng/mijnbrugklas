@@ -226,10 +226,10 @@ function Dashboard() {
                   className={
                     r
                       ? "flex h-10 w-10 items-center justify-center rounded-xl bg-mint/12 text-xl"
-                      : "flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-xl opacity-50 grayscale"
+                      : "flex h-10 w-10 items-center justify-center rounded-xl border border-dashed border-border bg-secondary text-lg font-extrabold text-muted-foreground"
                   }
                 >
-                  {r ? ev.icon : "❔"}
+                  {r ? ev.icon : "?"}
                 </span>
               );
             })}
